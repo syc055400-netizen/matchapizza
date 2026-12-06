@@ -1,7 +1,7 @@
 /* Venue photos, official external VR players, and schematic seat-view practice. */
 (function () {
   'use strict';
-  const NAMES = { yes24:'YES24 LIVE HALL', worldcup:'서울월드컵경기장', gocheok:'고척스카이돔' };
+  const NAMES = { yes24:'YES24 LIVE HALL', worldcup:'서울월드컵경기장', gocheok:'고척스카이돔', 'gocheok-concert':'고척스카이돔 · 콘서트' };
   const TAU = Math.PI * 2;
   const clamp = (n,a,b)=>Math.min(b,Math.max(a,n));
   const add = (a,b)=>a.map((v,i)=>v+b[i]);
@@ -14,6 +14,7 @@
 
   function normalizeVenue(id) {
     const key=String(id||'').toLowerCase();
+    if(/gocheok-concert|gocheok.*idol/.test(key))return 'gocheok-concert';
     if(/yes|live|hall/.test(key))return 'yes24';
     if(/world|sangam|seoul|football/.test(key))return 'worldcup';
     if(/gocheok|dome|baseball/.test(key))return 'gocheok';
@@ -26,6 +27,14 @@
     const tier=Number.isFinite(Number(options.tier))?Number(options.tier):/4층|4F|4\d\d/.test(text)?3:/3층|3F|3\d\d/.test(text)?2:/2층|2F|발코니|^[XYZ]\b/.test(text)?1:0;
     const supplied=options.seatPosition;
     if(supplied && [supplied.x,supplied.y,supplied.z].every(Number.isFinite)) return {position:[supplied.x,supplied.y,supplied.z],row,number,tier};
+    if(venue==='gocheok-concert'){
+      const side=options.side||(/-L$/.test(String(options.zoneId))?'left':/-R$/.test(String(options.zoneId))?'right':'center');
+      const upper=tier>0||/^STAND/.test(String(options.zoneId));
+      const baseX=side==='left'?-28:side==='right'?28:0;
+      const offset=(clamp(number,1,30)-15)*.28;
+      const depth=clamp(row-1,0,6);
+      return {position:[baseX*(upper?1.65:1)+offset,upper?10+depth*.65:1.65,upper?49+depth*.9:16+depth*1.2],row,number,tier:upper?1:0};
+    }
     if(venue==='yes24'){
       const zone=String(options.zoneId||'B').toUpperCase();
       const upper=tier>0 || /^[XYZ]$/.test(zone);
@@ -192,20 +201,22 @@
     close();
     const venue=normalizeVenue(options.venueId);
     const venueData=window.MatchaVenues?.get(venue)||{name:NAMES[venue],zones:[{id:options.zoneId||'1F',label:options.zoneLabel||'기본 구역',tier:options.tier||0,side:options.side||'center',x:50,y:65}]};
-    const photoData=window.MatchaVenuePhotos?.[venue]||{};
+    const concert=venue==='gocheok-concert';
+    const photoData=window.MatchaVenuePhotos?.[concert?'gocheok':venue]||{};
     const photos=(photoData.photos||[]).filter(photo=>safeURL(photo.src));
-    const vr=photoData.vr&&safeExternalURL(photoData.vr.embedUrl)?photoData.vr:null;
-    const panorama=photoData.panorama&&safeURL(photoData.panorama.src)?photoData.panorama:null;
+    const vr=!concert&&photoData.vr&&safeExternalURL(photoData.vr.embedUrl)?photoData.vr:null;
+    const panorama=!concert&&photoData.panorama&&safeURL(photoData.panorama.src)?photoData.panorama:null;
     const viewpoints=vr?(vr.viewpoints||[]).filter(point=>safeExternalURL(point.embedUrl)):[];
     const seatPhotoLinks=(photoData.seatPhotoLinks||[]).filter(link=>safeExternalURL(link.url));
     const zones=venueData.zones||[],initialZone=zones.find(zone=>zone.id===String(options.zoneId))||zones[0];
-    const selection={...initialZone,...options,venueId:venue,zoneId:options.zoneId||initialZone?.id,zoneLabel:options.zoneLabel||initialZone?.label};
-    const details=seatDetails(selection,venue),scene=window.MatchaSeatGeometry?.make(venue)||geometry(venue);
+    const selection={...initialZone,...(concert?{row:4,number:15}:{}),...options,venueId:venue,zoneId:options.zoneId||initialZone?.id,zoneLabel:options.zoneLabel||initialZone?.label};
+    const settings={layout:options.layout==='thrust'?'thrust':'endstage',members:[4,7,8].includes(options.members)?options.members:7,equipment:true};
+    const details=seatDetails(selection,venue),scene=window.MatchaSeatGeometry?.make(venue,settings)||geometry(venue);
     const previous=document.activeElement,bodyOverflow=document.body.style.overflow;
-    const dialog=document.createElement('dialog');dialog.className='sv-dialog';dialog.setAttribute('aria-labelledby','sv-title');
+    const dialog=document.createElement('dialog');dialog.className='sv-dialog'+(concert?' sv-concert-mode':'');dialog.setAttribute('aria-labelledby','sv-title');
     const initialLabel=`${selection.zoneLabel||selection.zoneId}${options.row?` ${options.row}열`:''}${options.number?` ${options.number}번`:''}`;
-    const map=venueData.mapUrl?`<img class="sv-map-image" src="${escapeHTML(safeURL(venueData.mapUrl))}" alt="${escapeHTML(NAMES[venue])} 구역 배치도">`:`<svg viewBox="0 0 500 300" aria-hidden="true"><rect width="500" height="300" rx="10" fill="#f4f5f8"/><rect x="74" y="22" width="352" height="48" rx="5" fill="#313a47"/><text x="250" y="52" text-anchor="middle" font-size="17" fill="white">STAGE</text><rect x="90" y="92" width="320" height="80" rx="10" fill="#e0e5ed"/><rect x="70" y="200" width="360" height="60" rx="8" fill="#cdd6e3"/></svg>`;
-    dialog.innerHTML=`<header class="sv-header"><div class="sv-title-group"><span class="sv-eyebrow">MATCHAPIZZA · VENUE EXPLORER</span><h2 id="sv-title">${escapeHTML(NAMES[venue])}</h2><p class="sv-seat-label">공간을 먼저 둘러보고, 내 자리를 찾아보세요.</p></div><button type="button" class="sv-close" aria-label="공연장 탐색 닫기">×</button></header><div class="sv-explorer"><section class="sv-viewer" aria-label="공연장 시야"><nav class="sv-view-tabs" aria-label="보기 방식">${panorama?'<button type="button" data-sv="panorama">파노라마 체험</button>':''}${vr?'<button type="button" data-sv="vr">실사 360°</button>':''}${photos.length?'<button type="button" data-sv="photo">실제 사진</button>':''}<button type="button" data-sv="seat">3D 좌석 시야</button><button type="button" data-sv="overview">전체 배치</button></nav><div class="sv-stage"><canvas class="sv-canvas" tabindex="0" role="img" aria-label="3D 공연장 모형. 방향키 또는 드래그로 둘러보기, 더하기와 빼기로 확대 축소"></canvas><div class="sv-photo-surface" tabindex="0" role="img" aria-label="공연장 내부 참고 사진. 확대 후 드래그해서 사진을 이동할 수 있습니다." hidden><img class="sv-photo-image" alt="" draggable="false"></div><div class="sv-stage-top"><span class="sv-view-badge"></span><span class="sv-current-position"></span></div><div class="sv-photo-caption" hidden><strong class="sv-photo-title"></strong><p class="sv-photo-description"></p><div class="sv-photo-attribution"><a class="sv-photo-credit" target="_blank" rel="noopener noreferrer"></a><a class="sv-photo-license" target="_blank" rel="noopener noreferrer"></a></div></div><div class="sv-stage-bottom"><span class="sv-drag-hint">드래그해서 둘러보기</span><div class="sv-zoom"><button type="button" data-sv="out" aria-label="축소">−</button><span class="sv-zoom-value" aria-live="polite">1.0×</span><button type="button" data-sv="in" aria-label="확대">+</button><span class="sv-tool-divider"></span><button type="button" data-sv="reset" class="sv-reset" aria-label="시점 초기화">↺ <span>초기화</span></button></div></div><div class="sv-empty-state" hidden>이 사진을 불러오지 못했어요.<button type="button" data-sv="seat">3D 시야로 보기</button></div></div><div class="sv-view-footer"><p class="sv-disclaimer"></p><div class="sv-photo-gallery" aria-label="내부 사진 선택">${photos.map((photo,index)=>`<button type="button" data-photo="${index}" aria-label="${escapeHTML(photo.title||`내부 사진 ${index+1}`)}"><img src="${escapeHTML(safeURL(photo.thumbnail||photo.src))}" alt="" loading="lazy"></button>`).join('')}</div></div></section><aside class="sv-sidebar" aria-label="시야 탐색 설정"><div class="sv-panel-title"><span>SEAT FINDER</span><h3>어디서 볼까요?</h3><p>구역과 위치를 바꾸며 시야를 비교해 보세요.</p></div><div class="sv-booked"><span>${options.hasBookedSeat?'예매 선택 좌석':'처음 살펴본 위치'}</span><strong>${escapeHTML(initialLabel)}</strong></div><div class="sv-minimap">${map}${zones.map(zone=>`<button type="button" data-zone="${escapeHTML(zone.id)}" style="left:${Number(zone.x)||50}%;top:${Number(zone.y)||50}%" aria-label="${escapeHTML(zone.label)} 시야 탐색">${escapeHTML(zone.short||zone.id)}</button>`).join('')}</div><div class="sv-select-grid"><label>층<select class="sv-floor-select" aria-label="탐색할 층">${[...new Set(venue==='worldcup'?[0,1]:zones.map(zone=>zone.tier||0))].map(tier=>`<option value="${tier}">${tier+1}층</option>`).join('')}</select></label><label>구역<select class="sv-zone-select" aria-label="탐색할 구역"></select></label></div><fieldset class="sv-location-set"><legend>대표 열 위치</legend><div class="sv-location-buttons">${[[1,'앞쪽'],[4,'중간'],[7,'뒤쪽']].map(([row,label])=>`<button type="button" data-row="${row}">${label}</button>`).join('')}</div></fieldset><fieldset class="sv-location-set"><legend>구역 안 좌석 위치</legend><div class="sv-location-buttons">${[[4,'왼쪽'],[venue==='yes24'?10:15,'가운데'],[venue==='yes24'?17:26,'오른쪽']].map(([number,label])=>`<button type="button" data-number="${number}">${label}</button>`).join('')}</div></fieldset><div class="sv-exploring"><span class="sv-exploring-dot"></span><div><small>지금 둘러보는 위치</small><strong class="sv-exploring-label" aria-live="polite"></strong></div></div><p class="sv-explore-note">시야 탐색은 예매 좌석을 변경하지 않아요.<br>대표 열·좌석 위치는 연습용으로 구성했어요.</p><details class="sv-reference"><summary>사진과 3D 모형 안내 <span>+</span></summary><p>사진은 공연장 내부를 참고하는 자료로, 선택한 좌석에서 촬영한 사진이 아니에요. 3D는 사진과 공식 구역 정보를 참고한 모형이며, 실제 시야·무대 구성·가림은 달라질 수 있어요.</p>${(photoData.observations||[]).slice(0,3).map(text=>`<p class="sv-observation">${escapeHTML(text)}</p>`).join('')}${venueData.sourceUrl?`<a href="${escapeHTML(safeURL(venueData.sourceUrl))}" target="_blank" rel="noopener noreferrer">공식 공연장 안내 ↗</a>`:''}</details></aside></div>`;
+    const map=concert?window.MatchaVenues.schematic(venueData):venueData.mapUrl?`<img class="sv-map-image" src="${escapeHTML(safeURL(venueData.mapUrl))}" alt="${escapeHTML(NAMES[venue])} 구역 배치도">`:`<svg viewBox="0 0 500 300" aria-hidden="true"><rect width="500" height="300" rx="10" fill="#f4f5f8"/><rect x="74" y="22" width="352" height="48" rx="5" fill="#313a47"/><text x="250" y="52" text-anchor="middle" font-size="17" fill="white">STAGE</text><rect x="90" y="92" width="320" height="80" rx="10" fill="#e0e5ed"/><rect x="70" y="200" width="360" height="60" rx="8" fill="#cdd6e3"/></svg>`;
+    dialog.innerHTML=`<header class="sv-header"><div class="sv-title-group"><span class="sv-eyebrow">MATCHAPIZZA · VENUE EXPLORER</span><h2 id="sv-title">${escapeHTML(NAMES[venue])}</h2><p class="sv-seat-label">공간을 먼저 둘러보고, 내 자리를 찾아보세요.</p></div><button type="button" class="sv-close" aria-label="공연장 탐색 닫기">×</button></header><div class="sv-explorer"><section class="sv-viewer" aria-label="공연장 시야">${concert?`<div class="sv-show-controls" aria-label="콘서트 구성 비교"><div><span>무대 구성</span><div class="sv-show-segment"><button type="button" data-layout="endstage">일자형</button><button type="button" data-layout="thrust">돌출형</button></div></div><div><span>출연 인원</span><div class="sv-show-segment"><button type="button" data-members="4">4명</button><button type="button" data-members="7">7명</button><button type="button" data-members="8">8명</button></div></div><div><span>스피커·장비</span><div class="sv-show-segment"><button type="button" data-equipment="on">설치</button><button type="button" data-equipment="off">제외 비교</button></div></div></div>`:''}<nav class="sv-view-tabs" aria-label="보기 방식">${panorama?'<button type="button" data-sv="panorama">파노라마 체험</button>':''}${vr?'<button type="button" data-sv="vr">실사 360°</button>':''}${photos.length?`<button type="button" data-sv="photo">${concert?'공연장 참고 사진':'실제 사진'}</button>`:''}<button type="button" data-sv="seat">3D 좌석 시야</button><button type="button" data-sv="overview">전체 배치</button></nav><div class="sv-stage"><canvas class="sv-canvas" tabindex="0" role="img" aria-label="3D 공연장 모형. 방향키 또는 드래그로 둘러보기, 더하기와 빼기로 확대 축소"></canvas><div class="sv-photo-surface" tabindex="0" role="img" aria-label="공연장 내부 참고 사진. 확대 후 드래그해서 사진을 이동할 수 있습니다." hidden><img class="sv-photo-image" alt="" draggable="false"></div><div class="sv-stage-top"><span class="sv-view-badge"></span><span class="sv-current-position"></span></div><div class="sv-photo-caption" hidden><strong class="sv-photo-title"></strong><p class="sv-photo-description"></p><div class="sv-photo-attribution"><a class="sv-photo-credit" target="_blank" rel="noopener noreferrer"></a><a class="sv-photo-license" target="_blank" rel="noopener noreferrer"></a></div></div><div class="sv-stage-bottom"><span class="sv-drag-hint">드래그해서 둘러보기</span><div class="sv-zoom"><button type="button" data-sv="out" aria-label="축소">−</button><span class="sv-zoom-value" aria-live="polite">1.0×</span><button type="button" data-sv="in" aria-label="확대">+</button><span class="sv-tool-divider"></span><button type="button" data-sv="reset" class="sv-reset" aria-label="시점 초기화">↺ <span>초기화</span></button></div></div><div class="sv-empty-state" hidden>이 사진을 불러오지 못했어요.<button type="button" data-sv="seat">3D 시야로 보기</button></div></div>${concert?`<div class="sv-sightline-status" role="status" aria-live="polite"><div><span class="sv-sightline-dot"></span><strong class="sv-sightline-title"></strong><span class="sv-visible-members"></span></div><p class="sv-sightline-description"></p><div class="sv-sightline-shortcuts"><button type="button" data-compare="FLOOR-L">좌측 가림 시야</button><button type="button" data-compare="FLOOR-C">중앙 시야</button></div></div>`:''}<div class="sv-view-footer"><p class="sv-disclaimer"></p><div class="sv-photo-gallery" aria-label="내부 사진 선택">${photos.map((photo,index)=>`<button type="button" data-photo="${index}" aria-label="${escapeHTML(photo.title||`내부 사진 ${index+1}`)}"><img src="${escapeHTML(safeURL(photo.thumbnail||photo.src))}" alt="" loading="lazy"></button>`).join('')}</div></div></section><aside class="sv-sidebar" aria-label="시야 탐색 설정"><div class="sv-panel-title"><span>SEAT FINDER</span><h3>어디서 볼까요?</h3><p>구역과 위치를 바꾸며 시야를 비교해 보세요.</p></div><div class="sv-booked"><span>${options.hasBookedSeat?'예매 선택 좌석':'처음 살펴본 위치'}</span><strong>${escapeHTML(initialLabel)}</strong></div><div class="sv-minimap">${map}${zones.map(zone=>`<button type="button" data-zone="${escapeHTML(zone.id)}" style="left:${Number(zone.x)||50}%;top:${Number(zone.y)||50}%" aria-label="${escapeHTML(zone.label)} 시야 탐색">${escapeHTML(zone.short||zone.id)}</button>`).join('')}</div><div class="sv-select-grid"><label>층<select class="sv-floor-select" aria-label="탐색할 층">${[...new Set(venue==='worldcup'?[0,1]:zones.map(zone=>zone.tier||0))].map(tier=>`<option value="${tier}">${concert?(tier===0?'플로어':'관람석'):`${tier+1}층`}</option>`).join('')}</select></label><label>구역<select class="sv-zone-select" aria-label="탐색할 구역"></select></label></div><fieldset class="sv-location-set"><legend>대표 열 위치</legend><div class="sv-location-buttons">${[[1,'앞쪽'],[4,'중간'],[7,'뒤쪽']].map(([row,label])=>`<button type="button" data-row="${row}">${label}</button>`).join('')}</div></fieldset><fieldset class="sv-location-set"><legend>구역 안 좌석 위치</legend><div class="sv-location-buttons">${[[4,'왼쪽'],[venue==='yes24'?10:15,'가운데'],[venue==='yes24'?17:26,'오른쪽']].map(([number,label])=>`<button type="button" data-number="${number}">${label}</button>`).join('')}</div></fieldset><div class="sv-exploring"><span class="sv-exploring-dot"></span><div><small>지금 둘러보는 위치</small><strong class="sv-exploring-label" aria-live="polite"></strong></div></div><p class="sv-explore-note">시야 탐색은 예매 좌석을 변경하지 않아요.<br>대표 열·좌석 위치는 연습용으로 구성했어요.</p><details class="sv-reference"><summary>사진과 3D 모형 안내 <span>+</span></summary><p>사진은 공연장 내부를 참고하는 자료로, 선택한 좌석에서 촬영한 사진이 아니에요. 3D는 사진과 공식 구역 정보를 참고한 모형이며, 실제 시야·무대 구성·가림은 달라질 수 있어요.</p>${(photoData.observations||[]).slice(0,3).map(text=>`<p class="sv-observation">${escapeHTML(text)}</p>`).join('')}${venueData.sourceUrl?`<a href="${escapeHTML(safeURL(venueData.sourceUrl))}" target="_blank" rel="noopener noreferrer">공식 공연장 안내 ↗</a>`:''}</details></aside></div>`;
     if(panorama){
       const panoramaSurface=document.createElement('div');panoramaSurface.className='sv-panorama';panoramaSurface.hidden=true;
       dialog.querySelector('.sv-stage').prepend(panoramaSurface);
@@ -228,9 +239,9 @@
     }
     document.body.appendChild(dialog);document.body.style.overflow='hidden';
     const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d'),photoSurface=dialog.querySelector('.sv-photo-surface'),photoImage=dialog.querySelector('.sv-photo-image');
-    const initialMode=['seat','overview','photo','vr','panorama'].includes(options.mode)?options.mode:photos.length?'photo':'seat';
+    const initialMode=concert?'seat':['seat','overview','photo','vr','panorama'].includes(options.mode)?options.mode:photos.length?'photo':'seat';
     const effectiveMode=initialMode==='panorama'&&!panorama?(photos.length?'photo':'seat'):initialMode==='vr'&&!vr?(photos.length?'photo':'seat'):initialMode==='photo'&&!photos.length?'seat':initialMode;
-    const state=active={dialog,canvas,ctx,scene,venue,details,selection,mode:effectiveMode,panoramaView:null,panoramaFailed:false,panoramaZoom:1,vr,vrIndex:-1,vrURL:'',vrTimer:0,yaw:0,pitch:0,fov:60,frame:0,pointers:new Map(),previous,bodyOverflow,width:0,height:0,photos,photoIndex:clamp(Number.isInteger(options.photoIndex)?options.photoIndex:venue==='yes24'&&photos.length>1?1:0,0,Math.max(0,photos.length-1)),photoFailed:false,photoScale:1,photoX:0,photoY:0};
+    const state=active={dialog,canvas,ctx,scene,venue,details,selection,settings,mode:effectiveMode,panoramaView:null,panoramaFailed:false,panoramaZoom:1,vr,vrIndex:-1,vrURL:'',vrTimer:0,yaw:0,pitch:0,fov:concert?50:60,frame:0,pointers:new Map(),previous,bodyOverflow,width:0,height:0,photos,photoIndex:clamp(Number.isInteger(options.photoIndex)?options.photoIndex:venue==='yes24'&&photos.length>1?1:0,0,Math.max(0,photos.length-1)),photoFailed:false,photoScale:1,photoX:0,photoY:0};
     const current=()=>active===state;
     const schedule=()=>{if(current()&&!state.frame)state.frame=requestAnimationFrame(()=>{if(current()){state.frame=0;if(state.mode==='seat'||state.mode==='overview')draw();}});};
     const rowName=()=>state.details.row<=2?'앞쪽':state.details.row<=5?'중간':'뒤쪽';
@@ -271,8 +282,31 @@
       frame.src=url;host.replaceChildren(frame);
       state.vrTimer=setTimeout(()=>{if(current()&&state.mode==='vr')loading.hidden=true;},12000);
     };
+    const intersectsBox=(from,to,box)=>{
+      let near=0,far=1;
+      for(let axis=0;axis<3;axis++){
+        const delta=to[axis]-from[axis];
+        if(Math.abs(delta)<1e-8){if(from[axis]<box.min[axis]||from[axis]>box.max[axis])return false;continue;}
+        let a=(box.min[axis]-from[axis])/delta,b=(box.max[axis]-from[axis])/delta;
+        if(a>b)[a,b]=[b,a];near=Math.max(near,a);far=Math.min(far,b);if(near>far)return false;
+      }
+      return far>0&&near<1;
+    };
+    const updateConcert=()=>{
+      if(!concert)return;
+      dialog.querySelectorAll('[data-layout]').forEach(button=>{const yes=button.dataset.layout===state.settings.layout;button.classList.toggle('selected',yes);button.setAttribute('aria-pressed',String(yes));});
+      dialog.querySelectorAll('[data-members]').forEach(button=>{const yes=Number(button.dataset.members)===state.settings.members;button.classList.toggle('selected',yes);button.setAttribute('aria-pressed',String(yes));});
+      dialog.querySelectorAll('[data-equipment]').forEach(button=>{const yes=(button.dataset.equipment==='on')===state.settings.equipment;button.classList.toggle('selected',yes);button.setAttribute('aria-pressed',String(yes));});
+      const blocked=(state.scene.members||[]).filter(member=>(state.scene.occluders||[]).some(box=>intersectsBox(state.details.position,member.position,box))).length;
+      const status=dialog.querySelector('.sv-sightline-status');status.hidden=state.mode==='photo';status.classList.toggle('is-blocked',blocked>0);
+      dialog.querySelector('.sv-sightline-title').textContent=blocked?'스피커 타워가 무대 일부를 가려요':'출연자 방향의 장비 가림이 없어요';
+      dialog.querySelector('.sv-visible-members').textContent=`모형 기준 ${state.settings.members-blocked}/${state.settings.members}명 시야 확보`;
+      dialog.querySelector('.sv-sightline-description').textContent=blocked?'좌석을 중앙으로 옮기거나 장비를 제외해 차이를 비교해 보세요.':'무대 형태와 출연 인원을 바꾸며 같은 자리의 차이를 확인하세요.';
+      dialog.querySelectorAll('[data-compare]').forEach(button=>{const yes=button.dataset.compare===state.selection.zoneId;button.classList.toggle('selected',yes);button.setAttribute('aria-pressed',String(yes));});
+    };
     const update=()=>{
       if(!current())return;
+      updateConcert();
       const photoMode=state.mode==='photo',vrMode=state.mode==='vr',panoramaMode=state.mode==='panorama';canvas.hidden=photoMode||vrMode||panoramaMode;photoSurface.hidden=!photoMode;dialog.querySelector('.sv-empty-state').hidden=!(photoMode&&state.photoFailed);
       dialog.classList.toggle('sv-photo-mode',photoMode);dialog.classList.toggle('sv-vr-mode',vrMode);dialog.classList.toggle('sv-panorama-mode',panoramaMode);updateVR();updatePanorama();dialog.querySelector('.sv-photo-caption').hidden=!photoMode;dialog.querySelector('.sv-photo-gallery').hidden=!photoMode;
       dialog.querySelectorAll('.sv-view-tabs button').forEach(button=>{const selected=button.dataset.sv===state.mode;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));});
@@ -281,7 +315,7 @@
       dialog.querySelector('.sv-current-position').textContent=panoramaMode?'360° 둘러보기':photoMode?'공간 참고 사진':`${state.selection.zoneLabel||state.selection.zoneId} · ${rowName()}`;
       dialog.querySelector('.sv-drag-hint').textContent=photoMode?'확대 후 드래그로 사진 이동':'드래그해서 둘러보기';
       dialog.querySelector('.sv-zoom-value').textContent=panoramaMode?'360°':(photoMode?state.photoScale:Math.tan(Math.PI/6)/Math.tan(state.fov*Math.PI/360)).toFixed(1)+'×';
-      dialog.querySelector('.sv-disclaimer').textContent=panoramaMode?(panorama.isGenerated?'실제 공간을 참고해 AI로 재현한 체험 화면 · 특정 좌석의 촬영 사진이 아닙니다.':'파노라마 체험 · 선택 좌석과는 별도의 대표 시점입니다.'):vrMode?'실제 촬영된 대표 지점에서 둘러보는 360° VR · 촬영 시점과 현재 모습은 다를 수 있어요.':photoMode?'선택 좌석에서 촬영한 사진이 아닌, 공연장 내부 참고 사진이에요.':'사진과 공식 구역 정보를 참고한 3D 모형 · 실제 시야와 다를 수 있어요.';
+      dialog.querySelector('.sv-disclaimer').textContent=panoramaMode?(panorama.isGenerated?'실제 공간을 참고해 AI로 재현한 체험 화면 · 특정 좌석의 촬영 사진이 아닙니다.':'파노라마 체험 · 선택 좌석과는 별도의 대표 시점입니다.'):vrMode?'실제 촬영된 대표 지점에서 둘러보는 360° VR · 촬영 시점과 현재 모습은 다를 수 있어요.':photoMode?'선택 좌석에서 촬영한 사진이 아닌, 공연장 내부 참고 사진이에요.':concert?'공연 구성 비교용 3D 모형 · 장비 위치와 출연 인원은 시연용이며 실제 공연 시야와 다릅니다.':'사진과 공식 구역 정보를 참고한 3D 모형 · 실제 시야와 다를 수 있어요.';
       dialog.querySelector('.sv-floor-select').value=String(state.details.tier);
       const floorZones=venue==='worldcup'?zones:zones.filter(zone=>(zone.tier||0)===state.details.tier);
       const zoneSelect=dialog.querySelector('.sv-zone-select');zoneSelect.innerHTML=floorZones.map(zone=>`<option value="${escapeHTML(zone.id)}">${escapeHTML(zone.label)}</option>`).join('');zoneSelect.value=String(state.selection.zoneId);
@@ -291,15 +325,22 @@
       dialog.querySelector('.sv-exploring-label').textContent=`${state.selection.zoneLabel||state.selection.zoneId} · ${rowName()} ${positionName()}`;
       transformPhoto();schedule();
     };
-    const reset=()=>{if(state.mode==='panorama'){state.panoramaView?.reset();state.panoramaZoom=1;}state.yaw=state.pitch=0;state.fov=60;state.photoScale=1;state.photoX=state.photoY=0;update();};
+    const reset=()=>{if(state.mode==='panorama'){state.panoramaView?.reset();state.panoramaZoom=1;}state.yaw=state.pitch=0;state.fov=concert?50:60;state.photoScale=1;state.photoX=state.photoY=0;update();};
     const zoom=delta=>{if(!current())return;if(state.mode==='panorama'){state.panoramaView?.zoom(-delta/6);state.panoramaZoom=clamp(state.panoramaZoom-delta*.025,.7,2.5);}else if(state.mode==='photo')state.photoScale=clamp(state.photoScale-delta*.035,1,3.5);else state.fov=clamp(state.fov+delta,35,85);update();};
-    const explore=patch=>{state.selection={...state.selection,...patch,seatPosition:undefined};state.details=seatDetails(state.selection,venue);state.mode='seat';state.yaw=state.pitch=0;state.fov=60;dialog.querySelector('.sv-empty-state').hidden=true;update();};
+    const explore=patch=>{state.selection={...state.selection,...patch,seatPosition:undefined};state.details=seatDetails(state.selection,venue);state.mode='seat';state.yaw=state.pitch=0;state.fov=concert?50:60;dialog.querySelector('.sv-empty-state').hidden=true;update();};
     const selectZone=id=>{const zone=zones.find(item=>item.id===String(id));if(zone)explore({...zone,zoneId:zone.id,zoneLabel:zone.label,tier:venue==='worldcup'?state.details.tier:zone.tier});};
     dialog.querySelector('.sv-close').addEventListener('click',close);
     dialog.addEventListener('close',()=>{if(current())cleanup();},{once:true});
     dialog.addEventListener('click',event=>{
       const button=event.target.closest('button');if(!button||!current())return;
       if(button.dataset.sv){const action=button.dataset.sv;if(['seat','overview','photo','vr','panorama'].includes(action)){state.mode=action==='photo'&&!photos.length?'seat':action==='panorama'&&!panorama?(photos.length?'photo':'seat'):action==='vr'&&!vr?(photos.length?'photo':'seat'):action;dialog.querySelector('.sv-empty-state').hidden=true;reset();}else if(action==='reset')reset();else zoom(action==='in'?-6:6);}
+      if(concert&&(button.dataset.layout||button.dataset.members||button.dataset.equipment)){
+        if(button.dataset.layout)state.settings.layout=button.dataset.layout==='thrust'?'thrust':'endstage';
+        if(button.dataset.members)state.settings.members=[4,7,8].includes(Number(button.dataset.members))?Number(button.dataset.members):7;
+        if(button.dataset.equipment)state.settings.equipment=button.dataset.equipment==='on';
+        state.scene=window.MatchaSeatGeometry.make(venue,state.settings);state.mode='seat';state.yaw=state.pitch=0;update();
+      }
+      if(concert&&button.dataset.compare){selectZone(button.dataset.compare);explore({row:4,number:15});}
       if(button.dataset.vrPoint!==undefined){const index=Number(button.dataset.vrPoint);if(viewpoints[index]){state.vrIndex=index;state.mode='vr';update();}}
       if(button.dataset.zone)selectZone(button.dataset.zone);
       if(button.dataset.row)explore({row:Number(button.dataset.row)});

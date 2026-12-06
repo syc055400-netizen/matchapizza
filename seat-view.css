@@ -34,3 +34,26 @@
 /* Photo-like panorama demonstration has its own camera and never changes seats. */
 .sv-panorama{position:absolute;inset:0;width:100%;height:100%;background:#101723;touch-action:none}.sv-panorama canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.sv-panorama-mode .sv-sidebar>*:not(.sv-panorama-panel):not(.sv-seat-links){display:none}.sv-panorama-panel{width:100%;grid-column:1/-1}.sv-panorama-guide{display:flex;gap:12px;align-items:center;margin:18px 0}.sv-panorama-guide>span{display:grid;place-items:center;width:35px;height:35px;background:#f1f4f9;color:#6a7890;border-radius:50%;font-size:20px;flex:none}.sv-panorama-guide strong{font-size:11px;color:#506079}.sv-panorama-guide p{font-size:10px;color:#96a0af;margin:5px 0 0;line-height:1.6}.sv-panorama-vr-link{width:100%;padding:12px 10px;border:1px solid #ef5470;border-radius:7px;color:#e43553;background:#fff4f7;font-size:11px;font-weight:700}.sv-panorama-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;color:#c1ccdc;font-size:13px}.sv-panorama-error button{border:1px solid #46536a;background:#263149;color:white;border-radius:6px;padding:10px 14px;font:inherit}.sv-panorama-mode .sv-stage-top{pointer-events:none}
 @media(max-width:720px){.sv-panorama-mode.sv-dialog .sv-viewer{height:460px;min-height:430px;grid-template-rows:52px minmax(310px,1fr) auto}.sv-panorama-mode .sv-sidebar{display:block}.sv-view-tabs{justify-content:flex-start}.sv-view-tabs button{font-size:10px;padding:10px}.sv-panorama-guide strong{font-size:12px}.sv-panorama-guide p{font-size:11px}}
+/* Show-specific Gocheok concert. These controls alter the model itself. */
+.sv-concert-mode .sv-viewer{grid-template-rows:auto 54px minmax(220px,1fr) auto auto}
+.sv-show-controls{display:grid;grid-template-columns:1fr .8fr 1.2fr;gap:16px;padding:14px 20px;background:#20202f;border-bottom:1px solid #3e384d}
+.sv-show-controls>div>span{display:block;margin-bottom:7px;font-size:13px;font-weight:650;color:#d4ccde}
+.sv-show-segment{display:flex;gap:4px;border:1px solid #444153;border-radius:8px;padding:3px;background:#161723}
+.sv-show-segment button{flex:1;min-height:34px;padding:5px 10px;border:0;border-radius:5px;background:transparent;color:#bec1cf;font-size:14px;font-weight:650;white-space:nowrap}
+.sv-show-segment button:hover{background:#343145;color:white}.sv-show-segment button.selected{background:#ed3358;color:#fff;box-shadow:0 2px 7px #06060c40}
+.sv-concert-mode .sv-view-tabs button{font-size:14px;padding:9px 12px}
+.sv-concert-mode .sv-view-badge,.sv-concert-mode .sv-current-position{font-size:13px}
+.sv-concert-mode .sv-disclaimer{font-size:12px;max-width:none}
+.sv-concert-mode .sv-view-footer{min-height:42px;padding:9px 20px}
+.sv-sightline-status{padding:12px 20px;background:#1c2a2b;border-top:1px solid #315251;color:#e8f5ef}
+.sv-sightline-status>div:first-child{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.sv-sightline-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#6bd9bc}
+.sv-sightline-title{font-size:15px;font-weight:750}.sv-visible-members{font-size:13px;color:#addfce;margin-left:auto}
+.sv-sightline-description{margin:6px 0 9px;font-size:13px;line-height:1.5;color:#bfd5cd}
+.sv-sightline-status.is-blocked{background:#38272e;border-color:#73505b;color:#fff3ed}
+.sv-sightline-status.is-blocked .sv-sightline-dot{background:#ff988f}
+.sv-sightline-status.is-blocked .sv-visible-members,.sv-sightline-status.is-blocked .sv-sightline-description{color:#f0c4c4}
+.sv-sightline-shortcuts{display:flex;gap:7px}.sv-sightline-shortcuts button{min-height:33px;padding:6px 12px;border:1px solid #66716f;border-radius:6px;background:transparent;color:inherit;font-size:13px;font-weight:650}
+.sv-sightline-shortcuts button:hover,.sv-sightline-shortcuts button.selected{background:#fff;color:#292336;border-color:#fff}
+@media(max-width:1000px){.sv-show-controls{gap:8px;padding:12px}.sv-show-segment button{font-size:13px;padding:5px 7px}.sv-concert-mode .sv-view-tabs button{font-size:13px}.sv-sightline-status{padding:11px 14px}.sv-visible-members{margin-left:17px}.sv-sightline-title{font-size:14px}}
+@media(max-width:720px){.sv-concert-mode.sv-dialog:not(.sv-photo-mode) .sv-viewer,.sv-concert-mode.sv-photo-mode .sv-viewer{height:auto;min-height:0;grid-template-rows:auto 50px 300px auto auto}.sv-show-controls{gap:8px;padding:13px 12px}.sv-show-controls>div>span{font-size:12px}.sv-show-segment{gap:2px;padding:2px}.sv-show-segment button{min-height:35px;padding:4px 5px;font-size:12px}.sv-concert-mode .sv-view-tabs{justify-content:flex-start}.sv-concert-mode .sv-view-tabs button{font-size:12px;padding:9px 10px}.sv-concert-mode .sv-current-position{font-size:11px}.sv-concert-mode .sv-view-badge{font-size:11px}.sv-sightline-title{font-size:14px}.sv-visible-members{margin-left:17px;font-size:12px}.sv-sightline-description{font-size:12px}.sv-sightline-shortcuts button{font-size:13px}.sv-concert-mode .sv-disclaimer{font-size:11px}.sv-concert-mode.sv-photo-mode .sv-viewer{grid-template-rows:auto 50px auto auto}.sv-concert-mode.sv-photo-mode .sv-stage-bottom{top:190px;bottom:auto}}

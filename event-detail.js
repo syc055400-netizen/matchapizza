@@ -11,7 +11,7 @@
     pin:'<path d="M19 10c0 6-7 11-7 11S5 16 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>'
   };
   const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||icons.arrow}</svg>`;
-  const tabs = [['info','상세정보'],['venue','장소'],['view','3D뷰'],['community','커뮤니티']];
+  const tabs = [['info','상세정보'],['venue','장소'],['view','3D뷰'],['community','Q&A']];
   function safeURL(value) {const v=String(value||''); return /^(https?:\/\/|\.?\.?\/|[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp))/i.test(v)?esc(v):'';}
   function photoBlock(photo, extra='') {
     if(!photo?.src)return '';
@@ -31,9 +31,11 @@
     return `<section class="ed-tab-content ed-venue-panel"><div class="ed-section-title"><span class="ed-section-icon">${icon('pin')}</span><div><h1>${esc(options.event.place)}</h1><p>공연장과 좌석 구역을 살펴보세요.</p></div></div><div class="ed-venue-layout"><div>${photoBlock(options.photo)}<button class="ed-outline-button" data-action="detail-tab" data-tab="view" type="button">이 공연장 3D뷰 보기 ${icon('arrow')}</button></div><div>${options.venueHTML||''}</div></div></section>`;
   }
   function view(options) {
+    if(options.event.venueId==='gocheok-concert') return `<section class="ed-tab-content ed-view-panel ed-concert-view"><div class="ed-section-title"><div><span class="ed-kicker">CONCERT SEAT VIEW</span><h1>같은 공연장, 달라지는 시야.</h1><p>무대 구성과 출연 인원, 스피커에 가리는 부분까지 비교하세요.</p></div></div><div class="ed-concert-preview"><div class="ed-concert-stage"><span>STELLAR SEVEN</span><strong>DOME LIVE</strong><div class="ed-performers" aria-hidden="true">${Array.from({length:7},()=>'<i></i>').join('')}</div></div><div class="ed-concert-path"></div><div class="ed-concert-substage"></div><div class="ed-concert-tower left">PA</div><div class="ed-concert-tower right">PA</div><div class="ed-concert-preview-label"><span>고척스카이돔 · 콘서트 구성</span><strong>어느 자리가 덜 가릴까요?</strong><button class="ed-view-launch" type="button" data-action="seat-view" data-mode="seat">공연별 3D 시야 비교</button></div></div><div class="ed-concert-features"><span>일자형 / 돌출형 무대</span><span>출연 인원별 배치</span><span>스피커 시야 가림 비교</span></div><p class="ed-view-note">실제 고척 공연의 공개 자료를 참고한 시연용 구성입니다. 특정 공연의 실제 좌석 시야를 보증하지 않습니다.</p><button type="button" class="ed-outline-button" data-action="seat-view" data-mode="photo">공연장 실제 참고 사진</button></section>`;
+
     return `<section class="ed-tab-content ed-view-panel"><div class="ed-section-title"><div><span class="ed-kicker">SEAT VIEW</span><h1>내 자리에서는 어떻게 보일까?</h1><p>공간을 둘러보고, 원하는 구역의 시야를 비교해요.</p></div></div><div class="ed-view-preview">${options.photo?.src?`<img src="${safeURL(options.photo.src)}" alt="${esc(options.event.place)} 내부 전경">`:''}<div class="ed-view-preview-copy"><span class="ed-view-tag">360° 둘러보기</span><h2>${esc(options.event.place)}</h2><p>드래그하며 좌우로 둘러보세요.</p><button class="ed-view-launch" type="button" data-action="seat-view" data-mode="panorama">파노라마 체험 시작 ${icon('arrow')}</button></div></div>${options.photo?.sourceUrl?`<p class="ed-credit">미리보기 사진 · <a href="${safeURL(options.photo.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(options.photo.credit||'출처 보기')} ↗</a></p>`:''}<div class="ed-view-choices"><button type="button" data-action="seat-view" data-mode="photo"><span>실제 사진</span><small>실내 전경 자세히 보기</small>${icon('arrow')}</button><button type="button" data-action="seat-view" data-mode="seat"><span>3D 좌석 시야</span><small>구역·좌석 위치 바꿔보기</small>${icon('arrow')}</button></div><p class="ed-view-note">파노라마는 AI 재현 체험용이며, 3D 좌석 시야는 연습용 모형이에요.</p></section>`;
   }
-  function community() {return `<div class="ed-community-intro"><span class="ed-kicker">TOGETHER, TICKETING</span><h1>같은 공연, 함께 준비해요.</h1><p>좌석 고민부터 예매 팁까지 이야기해 보세요.</p></div>`;}
+  function community() {return `<div class="ed-community-intro"><span class="ed-kicker">TOGETHER, TICKETING</span><h1>궁금한 점을 묻고, 답을 모아요.</h1><p>좌석 시야·예매 방법·공연 정보 질문을 게시글과 답변으로 확인하세요.</p></div>`;}
   function render(options) {
     const e=options.event,tab=tabs.some(([key])=>key===options.tab)?options.tab:'info';
     const body={info,venue,view,community}[tab](options);

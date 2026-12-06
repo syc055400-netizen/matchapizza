@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const TAU=Math.PI*2;
-  function make(venue) {
+  function make(venue, settings={}) {
     const shapes=[], labels=[];
     const poly=(points,color,stroke)=>shapes.push({points,color,stroke});
     const line=(points,color='#78858d',width=1)=>shapes.push({points,color,line:true,width});
@@ -103,6 +103,125 @@ const TAU=Math.PI*2;
       for(let i=roofStart;i<shapes.length;i++)shapes[i].roof=true;
       label('N',[0,30,-106],20);label('S',[0,30,106],20);label('E',[78,30,0],20);label('W',[-78,30,0],20);
       return {shapes,labels,target:[0,.5,0],overview:[160,137,178],background:['#bfd7eb','#f3f8fb']};
+    }
+    if(venue==='gocheok-concert'){
+      const layout=settings.layout==='thrust'?'thrust':'endstage';
+      const memberCount=[4,7,8].includes(settings.members)?settings.members:7;
+      const showEquipment=settings.equipment!==false;
+      // The dome envelope follows the existing photo-informed venue model;
+      // the show, stage dimensions and equipment are explicitly demo data.
+      poly([[-96,-.1,-114],[96,-.1,-114],[96,-.1,86],[-96,-.1,86]],'#232331');
+      poly([[-52,.02,-72],[52,.02,-72],[52,.02,41],[-52,.02,41]],'#2c2b3a');
+      finishField();
+      for(let row=0;row<13;row++)ring(61+row*.83,66+row*.83,1.7+row*.61,.78,.61,row%3===0?'#535e7c':row%2?'#777a9d':'#676c8c',-17,60);
+      ring(73,78,10.6,3,0,'#9a98b0',-17);
+      for(let row=0;row<12;row++)ring(77+row*.8,82+row*.8,14+row*.74,.74,.72,row%3===0?'#3c4663':row%2?'#686d90':'#515d7e',-17,60);
+      // Dark ceiling ribs leave the stage visible while retaining the dome form.
+      const roofStart=shapes.length;
+      for(let i=0;i<30;i++){
+        const a=i/30*TAU;
+        line(Array.from({length:18},(_,j)=>{const t=j/17*Math.PI/2;return [Math.sin(a)*96*Math.cos(t),26+33*Math.sin(t),Math.cos(a)*101*Math.cos(t)-17];}),'#596174',1.1);
+      }
+      for(let j=1;j<=5;j++){const t=j/6*Math.PI/2;line(Array.from({length:61},(_,i)=>ellipsePoint(i/60*TAU,96*Math.cos(t),101*Math.cos(t),26+33*Math.sin(t),-17)),'#3e465b',1);}
+      for(let i=roofStart;i<shapes.length;i++)shapes[i].roof=true;
+      // Main deck, LED wall and optional T-shaped thrust are show-specific.
+      box(-26,0,-60,52,1.8,18,'#363446','#282738','#292832');
+      // Visual reference: official SKZ UNVEIL 13 documentary, 19:57 preview.
+      // Black floor grid, narrow red side LEDs and an overhead magenta light row.
+      for(let x=-24;x<=24;x+=4)line([[x,1.83,-59],[x,1.83,-42]],'#55505f',.7);
+      for(let z=-58;z<=-42;z+=4)line([[-25,1.83,z],[25,1.83,z]],'#55505f',.7);
+      // UNVEIL 13's official 2023 plan has a central pointed apron, runway,
+      // and a wide cross-stage. Dimensions below remain a conceptual example.
+      poly([[-10,1.8,-42],[0,1.8,-34],[10,1.8,-42]],'#6b587d');
+      poly([[-10,0,-42],[0,0,-34],[0,1.8,-34],[-10,1.8,-42]],'#393043');
+      poly([[0,0,-34],[10,0,-42],[10,1.8,-42],[0,1.8,-34]],'#51435c');
+      box(-23,1.8,-59,46,15,.4,'#1c1944','#1c1944','#554695');
+      for(const x of [-25.2,23.6]){
+        box(x,1.9,-57.8,1.6,15.5,.35,'#f33153','#79162c','#ff6a84');
+        for(let y=3;y<17;y+=1.5)line([[x+.12,y,-57.4],[x+1.48,y,-57.4]],'#ff9cae',.6);
+      }
+      for(let band=0;band<8;band++){
+        const x=-22+band*5.5;
+        poly([[x,2,-58.5],[x+4.7,2,-58.5],[x+4.7,16.2,-58.5],[x,16.2,-58.5]],band%2?'#7161c8':'#353c87');
+        line([[x,2,-58.45],[x+4.7,16.2,-58.45]],'#b4aff4',1);
+      }
+      label('STELLAR SEVEN',[0,11.5,-58.35],22,'#fff2ff');
+      label('REHEARSAL LIVE',[0,7.9,-58.35],13,'#d2ccf9');
+      if(layout==='thrust'){
+        box(-3,0,-42,6,1.4,30,'#4f445f','#322d40','#77628d');
+        box(-15,0,-16,30,1.4,8,'#54435e','#352c3c','#9770aa');
+        line([[-15,1.45,-8],[15,1.45,-8]],'#e5b2f2',2);
+      }
+      for(const sign of [-1,1]){
+        box(sign<0?-39:29,2,-55,10,12,.45,'#404588','#333763','#7474b8');
+        for(let n=0;n<8;n++)box(sign<0?-28.8:26.6,9+n*.95,-47+(7-n)*(7-n)*.022,2.2,.82,1.5,'#181922','#282a37','#4b4e5e');
+        line([[sign*27.7,17,-46.7],[sign*27.7,24,-46.7]],'#8c879c',1.2);
+        line([[sign*29,19,-58],[sign*29,0,-58]],'#adb3cb',1.2);
+        for(let n=0;n<5;n++){const z=-38+n*10;line([[sign*34,.08,z],[sign*34,.08,z+5]],'#a79cba',1);}
+      }
+      line([[-29,19,-58],[29,19,-58]],'#9d9ab8',2);
+      for(let n=0;n<12;n++){
+        const x=-25+n*4.5;box(x,17.8,-55,1,1,1,'#5b536e','#2d2939','#d3b5f4');
+        poly([[x+.12,18,-53.98],[x+.88,18,-53.98],[x+.88,18.65,-53.98],[x+.12,18.65,-53.98]],'#ff49b5');
+        line([[x+.5,17.8,-54.5],[x*.4,1.9,-39]],n%2?'#c3b8e3':'#d9e5ff',.8);
+        if(n%2===0)poly([[x+.5,17.8,-54.5],[x*.4-2.2,1.92,-39],[x*.4+2.2,1.92,-39]],'rgba(210,206,255,.11)');
+      }
+      // Floor chairs form blocks with aisles; they never move with the camera.
+      for(let row=0;row<25;row++)for(let col=0;col<36;col++){
+        const x=-42+col*2.4,z=-34+row*2.9;
+        if(layout==='thrust'&&((Math.abs(x)<5&&z<-7)||(Math.abs(x)<17&&z>-19&&z<-6)))continue;
+        if(Math.abs(x)<2.6||Math.abs(Math.abs(x)-21)<1.7)continue;
+        const tint=(row+col)%3===0?'#70748d':'#555971';
+        poly([[x,.28,z],[x+1.15,.28,z],[x+1.15,.28,z+1.1],[x,.28,z+1.1]],'#696981');
+        poly([[x,.3,z+1.1],[x+1.15,.3,z+1.1],[x+1.15,1.05,z+1.1],[x,1.05,z+1.1]],tint);
+      }
+      const occluders=[];
+      if(showEquipment){
+        for(const sign of [-1,1]){
+          const x=sign<0?-15:10;
+          // PA/delay tower and amplifier casing: an actual occluding volume.
+          box(x,0,-16,5,12,4,'#11121a','#292b37','#424651');
+          for(let n=0;n<6;n++){
+            line([[x+.25,2+n*1.5,-11.95],[x+4.75,2+n*1.5,-11.95]],'#5d6470',.8);
+            line([[x+.25,2+n*1.5,-16.05],[x+4.75,2+n*1.5,-16.05]],'#5d6470',.8);
+          }
+          box(x-.8,0,-16.8,6.6,.35,5.6,'#24252d','#16171e','#6a6371');
+          occluders.push({min:[x,0,-16],max:[x+5,12,-12],name:sign<0?'좌측 PA 타워':'우측 PA 타워'});
+        }
+      }
+      // Low wedge monitors along the main stage, as visible in concert footage.
+      for(let n=0;n<8;n++){
+        const x=-23+n*6.2,z=-42.4;
+        poly([[x,1.8,z],[x+1.3,1.8,z],[x+1.3,2.45,z-.8],[x,2.45,z-.8]],'#30303a','#6e667d');
+        poly([[x,1.8,z],[x,2.45,z-.8],[x,1.8,z-1.2]],'#11121a');
+      }
+      const cylinder=(x,y,z,r,h,color)=>{
+        for(let k=0;k<7;k++){
+          const a=k/7*TAU,b=(k+1)/7*TAU;
+          poly([[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x+Math.cos(b)*r,y+h,z+Math.sin(b)*r],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r]],color);
+        }
+      };
+      const members=[];
+      for(let n=0;n<memberCount;n++){
+        const x=(n-(memberCount-1)/2)*2.8,z=layout==='thrust'?-12:-44,y=layout==='thrust'?1.4:1.8;
+        // Two legs, torso, arms and head give a readable human silhouette.
+        const tint=['#dec8ff','#aedbff','#f2b8d9','#b1eddb','#f1d6a5','#c5bdf5','#b5d0ea','#f2b5c1'][n];
+        cylinder(x-.14,y,z+.06,.11,.8,'#333747');
+        cylinder(x+.14,y,z+.06,.11,.8,'#44475c');
+        box(x-.26,y+.75,z-.07,.52,.65,.34,tint,'#807b99',tint);
+        cylinder(x-.36,y+.78,z+.06,.085,.55,tint);
+        cylinder(x+.36,y+.78,z+.06,.085,.55,tint);
+        cylinder(x-.36,y+.72,z+.07,.07,.12,'#ebc4b2');
+        cylinder(x+.36,y+.72,z+.07,.07,.12,'#ebc4b2');
+        cylinder(x,y+1.4,z+.06,.08,.13,'#e5bca7');
+        for(let ring=0;ring<4;ring++)for(let k=0;k<8;k++){
+          const a=k/8*TAU,b=(k+1)/8*TAU,t=-Math.PI/2+ring/4*Math.PI,u=t+Math.PI/4;
+          const point=(ang,lat)=>[x+Math.cos(ang)*Math.cos(lat)*.2,y+1.66+Math.sin(lat)*.23,z+.06+Math.sin(ang)*Math.cos(lat)*.19];
+          poly([point(a,t),point(b,t),point(b,u),point(a,u)],ring>2?'#38303e':k>3?'#dfb6a3':'#f1cbb8');
+        }
+        members.push({position:[x,y+1.12,z+.2],head:[x,y+1.65,z+.2]});
+      }
+      return {shapes,labels,target:[0,layout==='thrust'?2.6:3,-(layout==='thrust'?12:44)],overview:[145,122,150],background:['#101423','#38334d'],members,occluders,layout,memberCount};
     }
     // Baseball field: home plate faces the outfield at negative Z.
     poly([[-103,-.1,-120],[103,-.1,-120],[103,-.1,82],[-103,-.1,82]],'#c6d0cf');

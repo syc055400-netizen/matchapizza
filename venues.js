@@ -62,9 +62,29 @@
       ]
     }
   };
+  // A separate event configuration keeps the baseball geometry and official
+  // baseball map intact. Concert floor zones are deliberately labelled a demo.
+  venueData['gocheok-concert'] = {
+    id:'gocheok-concert', name:'고척스카이돔', kind:'concert', photoVenueId:'gocheok',
+    description:'STELLAR SEVEN 콘서트 · 공연별 무대와 장비 가림 비교',
+    sourceName:'YES24 · Stray Kids UNVEIL 13 공식 공연 좌석배치도(2023)', sourceUrl:'https://m.ticket.yes24.com/Notice/Detail.aspx?bid=13475',
+    officialUrl:venueData.gocheok.officialUrl,
+    capacity:'콘서트별 무대·플로어 구성에 따라 좌석 수가 달라져요',
+    layoutNote:'2023 UNVEIL 13 공식 공연 배치의 메인무대·중앙 통로·가로 돌출무대 구조를 참고한 시연 모형이에요. 공연마다 구성이 달라져요.',
+    practiceNote:'공연·구역·출연 인원·장비 위치는 비교 체험을 위한 가상 구성으로, 실제 판매 좌석이나 실측 시야가 아니에요.',
+    zones:[
+      {id:'FLOOR-C',name:'플로어 중앙',label:'플로어 중앙',short:'중앙',grade:'플로어',tier:0,side:'center',price:154000,x:50,y:58},
+      {id:'FLOOR-L',name:'플로어 좌측',label:'플로어 좌측 · 장비 가림 비교',short:'좌측',grade:'플로어',tier:0,side:'left',price:132000,x:29,y:58},
+      {id:'FLOOR-R',name:'플로어 우측',label:'플로어 우측 · 장비 가림 비교',short:'우측',grade:'플로어',tier:0,side:'right',price:132000,x:71,y:58},
+      {id:'STAND-C',name:'중앙 관람석',label:'중앙 관람석',short:'정면',grade:'관람석',tier:1,side:'center',price:110000,x:50,y:87},
+      {id:'STAND-L',name:'좌측 관람석',label:'좌측 관람석',short:'좌측석',grade:'관람석',tier:1,side:'left',price:99000,x:13,y:72},
+      {id:'STAND-R',name:'우측 관람석',label:'우측 관람석',short:'우측석',grade:'관람석',tier:1,side:'right',price:99000,x:87,y:72}
+    ]
+  };
   const safe = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function get(id) { return venueData[typeof id==='object' ? id.venueId : id] || venueData.yes24; }
   function background(venue) {
+    if (venue.kind==='concert') return `<svg viewBox="0 0 500 340" aria-hidden="true"><rect x="24" y="16" width="452" height="310" rx="102" fill="#e6e5ef" stroke="#c8c4d8"/><rect x="78" y="50" width="344" height="224" rx="48" fill="#f8f7fb"/><path d="M140 48h220v43h-84l-26 24-26-24h-84z" fill="#34304b"/><text x="250" y="76" text-anchor="middle" fill="white" font-size="14">MAIN STAGE</text><path d="M238 91h24v58h42v24H196v-24h42z" fill="#aca0cc"/><rect x="159" y="137" width="16" height="22" rx="2" fill="#d9565e"/><rect x="325" y="137" width="16" height="22" rx="2" fill="#d9565e"/><text x="250" y="244" text-anchor="middle" fill="#6c647d" font-size="13">시연용 콘서트 배치</text></svg>`;
     if (venue.kind==='hall') return `<svg viewBox="0 0 500 300" aria-hidden="true"><rect x="68" y="15" width="364" height="37" rx="8" fill="#283440"/><text x="250" y="39" text-anchor="middle" fill="white" font-size="13">STAGE</text><rect x="90" y="75" width="320" height="95" rx="16" class="mv-terrace"/><path d="M70 198h360v65H70z" class="mv-terrace mv-upper"/><path d="M100 187h300" stroke="#c9cfd6" stroke-dasharray="5 4"/><text x="250" y="284" text-anchor="middle" class="mv-svg-note">층 구분 개념도</text></svg>`;
     if (venue.kind==='football') return `<svg viewBox="0 0 500 300" aria-hidden="true"><rect x="24" y="14" width="452" height="268" rx="98" class="mv-terrace"/><rect x="72" y="52" width="356" height="196" rx="68" fill="white"/><rect x="150" y="78" width="200" height="142" rx="3" fill="#e5f1e6" stroke="#91bb96"/><path d="M250 78v142M150 111h30v76h-30M350 111h-30v76h30" fill="none" stroke="white" stroke-width="2"/><circle cx="250" cy="149" r="23" fill="none" stroke="white" stroke-width="2"/><text x="250" y="153" text-anchor="middle" class="mv-svg-note">FIELD</text></svg>`;
     return `<svg viewBox="0 0 500 340" aria-hidden="true"><path d="M57 92Q250-6 443 92L413 242Q250 359 87 242Z" class="mv-terrace"/><path d="M88 96Q250 20 412 96L383 225Q250 317 117 225Z" fill="white"/><path d="M102 102Q250 33 398 102L250 225Z" fill="#e5f1e6" stroke="#91bb96"/><path d="M250 225l-50-50 50-50 50 50Z" fill="#eadac3" stroke="white" stroke-width="2"/><circle cx="250" cy="175" r="6" fill="#c7a37a"/><path d="M250 225L102 102M250 225L398 102" stroke="white" stroke-width="2"/><text x="250" y="91" text-anchor="middle" class="mv-svg-note">외야</text><text x="250" y="246" text-anchor="middle" class="mv-svg-note">HOME</text><text x="104" y="155" text-anchor="middle" class="mv-svg-note">3루</text><text x="396" y="155" text-anchor="middle" class="mv-svg-note">1루</text></svg>`;
@@ -80,5 +100,5 @@
     const fallback=img.closest('.mv-map-image-wrap')?.querySelector('.mv-image-fallback');
     if(fallback) fallback.hidden=false;
   },true);
-  window.MatchaVenues={data:venueData,venues:venueData,get,renderOverview};
+  window.MatchaVenues={data:venueData,venues:venueData,get,renderOverview,schematic:background};
 })();

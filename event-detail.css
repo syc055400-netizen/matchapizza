@@ -216,3 +216,15 @@ body.is-event-detail .toast { bottom:112px; }
  .detail-booking-dialog header h2 { font-size:18px; }
  body.is-event-detail .toast { bottom:100px; }
 }
+
+/* Concert-specific sightline exploration */
+.ed-concert-preview{position:relative;min-height:420px;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 5%,#6760ca 0,#182545 40%,#080f1e 100%);isolation:isolate;color:white}
+.ed-concert-preview::before{content:"";position:absolute;inset:45% 5% 0;background:repeating-linear-gradient(0deg,transparent 0 18px,#8793b52b 19px 22px),repeating-linear-gradient(90deg,transparent 0 24px,#8793b53b 25px 27px);transform:perspective(500px) rotateX(36deg);opacity:.55}
+.ed-concert-stage{position:absolute;left:22%;right:22%;top:34px;height:116px;text-align:center;background:linear-gradient(120deg,#2937a3,#a65bb6,#185b9a);border:3px solid #8eaffc;box-shadow:0 0 70px #6a78dc99;display:flex;flex-direction:column;justify-content:center;letter-spacing:.16em}
+.ed-concert-stage>span{font-size:12px}.ed-concert-stage>strong{font-size:28px;letter-spacing:.13em}
+.ed-performers{display:flex;justify-content:center;gap:18px;position:absolute;bottom:-35px;left:0;right:0}.ed-performers i{position:relative;width:9px;height:24px;border-radius:6px 6px 2px 2px;background:#e9e9f5;box-shadow:0 0 12px #d5ddfa}.ed-performers i::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#f3d0bf;top:-8px;left:.5px}
+.ed-concert-path{position:absolute;left:47%;width:6%;height:145px;top:151px;background:#a1a7c8;box-shadow:0 0 18px #8ba0ff77}.ed-concert-substage{position:absolute;top:265px;left:38%;width:24%;height:35px;transform:perspective(300px) rotateX(40deg);background:#7d87b7;border:1px solid #c4cae3}
+.ed-concert-tower{position:absolute;top:150px;height:95px;width:23px;background:repeating-linear-gradient(0deg,#111725 0 13px,#41516f 14px 15px);border:1px solid #7084a8;font-size:10px;padding-top:68px;text-align:center;z-index:1}.ed-concert-tower.left{left:29%}.ed-concert-tower.right{right:29%}
+.ed-concert-preview-label{position:absolute;left:28px;bottom:25px;z-index:3;display:grid;gap:8px}.ed-concert-preview-label>span{font-size:13px;color:#d6dff5}.ed-concert-preview-label>strong{font-size:24px}.ed-concert-preview-label button{width:max-content;margin-top:4px;font-weight:700}
+.ed-concert-features{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.ed-concert-features span{padding:8px 12px;background:#f4f5f8;border:1px solid #e5e7ee;border-radius:8px;font-size:14px;font-weight:600}.ed-concert-view>.ed-outline-button{width:max-content;margin-top:16px}
+@media(max-width:600px){.ed-concert-preview{min-height:390px}.ed-concert-stage{left:15%;right:15%}.ed-performers{gap:13px}.ed-concert-preview-label>strong{font-size:22px}.ed-concert-tower.left{left:24%}.ed-concert-tower.right{right:24%}}

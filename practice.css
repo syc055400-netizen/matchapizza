@@ -1,0 +1,16 @@
+/* The practice modes differ in behavior as well as their guidance. */
+.practice-coach{display:flex;align-items:flex-start;gap:16px;margin:0 0 20px;padding:20px 24px;border:1px solid #bed6ea;border-radius:12px;background:#f0f7fd;color:#20364f}
+.practice-coach-index{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;background:#225fab;color:white;border-radius:50%;font-size:16px;font-weight:750}
+.practice-coach strong{font-size:16px;line-height:1.5}.practice-coach ol{display:flex;flex-wrap:wrap;gap:4px 26px;margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
+.practice-mode-note{margin:0 0 18px;color:#626c79;font-size:14px;line-height:1.6}
+.competition-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;background:#fff4f4;border:1px solid #f4c9c9;border-radius:10px;margin-bottom:18px}
+.competition-bar strong{display:block;font-size:17px;color:#ad2534;line-height:1.4}.competition-bar p{margin:5px 0 0;font-size:14px;color:#7a5559;line-height:1.55}
+.competition-count{min-width:98px;text-align:right;white-space:nowrap}.competition-count b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:#e42b44}.competition-count span{font-size:14px;color:#785159}
+.competition-note{font-size:13px!important;color:#786369;margin:9px 0 0!important;line-height:1.5}
+.guide-seat-state{display:flex;justify-content:space-between;gap:12px;padding:16px 20px;margin-bottom:18px;background:#f1f7fc;border:1px solid #c8dcea;border-radius:10px;color:#244a66;font-size:14px;line-height:1.5}.guide-seat-state strong{font-size:16px}
+.seat.is-just-sold{animation:seat-sold-flash .7s ease-out}.seat.is-taken{transition:background-color .4s,color .4s,border-color .4s,opacity .4s}.seat.is-just-sold:disabled{opacity:1}
+@keyframes seat-sold-flash{0%{background:#fa465c;border-color:#fa465c;color:#fff;transform:scale(1.08)}45%{background:#fbc8ce;border-color:#eda4ae;color:#a6293a}100%{background:#e8ebed;border-color:#e0e4e7;color:#a6adb4;transform:scale(1)}}
+.mode-card .choice-caption{font-size:14px;line-height:1.6}.mode-feature-list{display:block;margin-top:10px;padding-top:10px;border-top:1px solid #e7e9ec;color:#627080;font-size:13px;line-height:1.65}.mode-card.is-selected .mode-feature-list{color:#93414a;border-color:#f0cdd2}
+.poster-idol{background:radial-gradient(ellipse at 70% 38%,#e0a7ff 0%,transparent 16%),linear-gradient(145deg,#121032 0%,#34176f 45%,#9872b8 100%);color:#fff}.poster-idol .poster-title{font-size:clamp(30px,4.3vw,65px);line-height:.95;letter-spacing:-.045em}.poster-idol .poster-graphic{width:130%;height:55%;left:-15%;bottom:-10%;background:repeating-radial-gradient(ellipse at 50% 0,transparent 0 19px,rgba(235,209,255,.28) 21px 22px,transparent 24px 39px);transform:rotate(-13deg)}.poster-idol .poster-sub{color:#e9d3ff}.poster-idol .poster-serial{color:#eee1ff}
+@media(max-width:700px){.practice-coach{padding:16px;gap:12px}.practice-coach ol{display:block;margin-top:5px}.competition-bar{padding:15px;gap:10px}.competition-bar strong{font-size:16px}.competition-bar p{font-size:13px}.competition-count{min-width:75px}.competition-count b{font-size:28px}.guide-seat-state{flex-direction:column;padding:14px}.poster-idol .poster-title{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.seat.is-just-sold{animation:none}.seat.is-taken{transition:none}}
