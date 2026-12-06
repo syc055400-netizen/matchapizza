@@ -228,3 +228,82 @@ body.is-event-detail .toast { bottom:112px; }
 .ed-concert-preview-label{position:absolute;left:28px;bottom:25px;z-index:3;display:grid;gap:8px}.ed-concert-preview-label>span{font-size:13px;color:#d6dff5}.ed-concert-preview-label>strong{font-size:24px}.ed-concert-preview-label button{width:max-content;margin-top:4px;font-weight:700}
 .ed-concert-features{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.ed-concert-features span{padding:8px 12px;background:#f4f5f8;border:1px solid #e5e7ee;border-radius:8px;font-size:14px;font-weight:600}.ed-concert-view>.ed-outline-button{width:max-content;margin-top:16px}
 @media(max-width:600px){.ed-concert-preview{min-height:390px}.ed-concert-stage{left:15%;right:15%}.ed-performers{gap:13px}.ed-concert-preview-label>strong{font-size:22px}.ed-concert-tower.left{left:24%}.ed-concert-tower.right{right:24%}}
+
+
+/* Refined detail surfaces, with clear separation between information and actions. */
+.ed-topbar { border-bottom: 1px solid #f3f4f6; }
+.ed-topbar-title { font-size: 20px; letter-spacing: -.035em; }
+.ed-tabs { gap: 36px; }
+.ed-tabs button { color: #858c97; font-size: 16px; }
+.ed-tabs button.is-active { color: #171b22; }
+.ed-tabs button.is-active::after { height: 3px; background: var(--red); }
+.ed-info-layout { gap: 48px; padding-top: 42px; }
+.ed-poster-hero { background: #f1f2f4; border-radius: 10px; }
+.ed-poster-wrap .poster { box-shadow: 0 14px 30px #1b243324, 0 2px 5px #1b243313; border-radius: 6px; }
+.ed-information h1 { font-size: 32px; letter-spacing: -.05em; }
+.ed-subtitle { color: #7b828d; }
+.ed-facts { margin-top: 27px; }
+.ed-facts > div { gap: 16px; }
+.ed-facts dt { color: #7c838e; }
+.ed-facts dd { color: #292e37; }
+.ed-prices summary > span, .ed-prices > p { color: #858d99; }
+.ed-rehearsal-banner { background: #fff5de; border: 1px solid #f2e5c9; padding: 21px 22px; border-radius: 8px; }
+.ed-rehearsal-banner small { color: #8b7855; }
+.ed-banner-icon { background: #ffe7a8; }
+.ed-rehearsal-banner:hover { background: #fff1cf; border-color: #e9d8ae; }
+.ed-view-choices button { transition: border-color .15s, box-shadow .15s; }
+.ed-view-choices button:hover { border-color: #aab3c1; box-shadow: 0 3px 12px #24304907; }
+.ed-view-choices small, .ed-view-note { color: #7c8796; }
+.ed-bookbar { box-shadow: 0 -3px 16px #17233506; }
+.ed-book-button { background: var(--red); border-radius: 7px; font-size: 17px; }
+.ed-book-button:hover { background: var(--red-dark); }
+.ed-book-price small { color: #858b96; }
+.detail-booking-dialog { border-radius: 13px; }
+.detail-booking-event small, .detail-booking-note { color: #77818f; }
+.detail-booking-dialog .btn-primary { background: var(--red); border-color: var(--red); }
+.detail-booking-body .session-button.selected { box-shadow: inset 0 0 0 1px var(--red); }
+@media(max-width:760px) {
+ .ed-topbar-title { font-size: 17px; }
+ .ed-tabs { gap: 0; overflow-x: auto; scrollbar-width: none; }
+ .ed-tabs button { font-size: 15px; }
+ .ed-info-layout { padding-top: 0; }
+ .ed-poster-hero { border-radius: 0; }
+ .ed-information h1 { font-size: 27px; }
+ .ed-facts > div { font-size: 13px; gap: 12px; }
+ .ed-rehearsal-banner { padding: 19px 17px; }
+ .ed-book-button { font-size: 16px; }
+ .detail-booking-dialog { border-radius: 18px 18px 0 0; }
+}
+
+/* Live-renderer preview uses the same stage model as the seat-view explorer. */
+.ed-concert-preview > .ed-concert-render { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.ed-concert-preview:has(> .ed-concert-render)::before { inset: 0; transform: none; opacity: 1; background: linear-gradient(0deg,rgba(7,12,22,.94) 0%,rgba(7,12,22,.62) 24%,rgba(7,12,22,.06) 65%); z-index: -1; }
+.ed-concert-preview:has(> .ed-concert-render) .ed-concert-preview-label { left: 30px; bottom: 28px; right: 30px; gap: 7px; }
+.ed-concert-preview:has(> .ed-concert-render) .ed-concert-preview-label > span { color: #c6d2e5; }
+.ed-concert-preview:has(> .ed-concert-render) .ed-concert-preview-label > strong { font-size: 25px; letter-spacing: -.04em; }
+.ed-concert-preview:has(> .ed-concert-render) .ed-concert-preview-label button { box-shadow: 0 3px 12px #0002; margin-top: 10px; }
+@media(max-width:600px) {
+ .ed-concert-preview:has(> .ed-concert-render) .ed-concert-preview-label { left: 22px; right: 22px; bottom: 23px; }
+ .ed-concert-preview:has(> .ed-concert-render) .ed-concert-preview-label > strong { font-size: 22px; }
+}
+
+
+/* Event facts and practice choices are primary reading content. */
+.ed-facts > div { font-size: 16px; }
+.ed-subtitle, .ed-prices summary, .ed-price-list > div { font-size: 14px; }
+.ed-prices summary > span, .ed-prices > p, .ed-tags, .ed-rehearsal-banner small { font-size: 12px; }
+.ed-view-choices small, .ed-view-note, .ed-photo figcaption, .ed-credit { font-size: 12px; }
+.ed-book-price small, .ed-book-price strong span { font-size: 12px; }
+.detail-booking-event small, .detail-booking-price span, .detail-booking-note { font-size: 12px; }
+.detail-booking-body .choice-title { font-size: 14px; }
+.detail-booking-body .choice-caption, .detail-booking-body .prep-check { font-size: 14px; }
+.detail-booking-body .choice-title small { font-size: 12px; }
+@media(max-width:760px) {
+ .ed-facts > div { font-size: 14px; grid-template-columns: 94px minmax(0,1fr); }
+ .ed-subtitle, .ed-price-list > div { font-size: 14px; }
+ .ed-section-title p, .ed-view-preview-copy p { font-size: 14px; }
+ .ed-rehearsal-banner small, .ed-tags, .ed-prices > p, .ed-view-note, .ed-view-choices small { font-size: 12px; }
+ .ed-book-price small, .ed-book-price strong span { font-size: 12px; }
+ .detail-booking-body .choice-caption, .detail-booking-body .prep-check { font-size: 14px; }
+ .detail-booking-body .mode-card { padding-left: 13px; padding-right: 28px; }
+}

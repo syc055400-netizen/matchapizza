@@ -14,3 +14,46 @@
 .poster-idol{background:radial-gradient(ellipse at 70% 38%,#e0a7ff 0%,transparent 16%),linear-gradient(145deg,#121032 0%,#34176f 45%,#9872b8 100%);color:#fff}.poster-idol .poster-title{font-size:clamp(30px,4.3vw,65px);line-height:.95;letter-spacing:-.045em}.poster-idol .poster-graphic{width:130%;height:55%;left:-15%;bottom:-10%;background:repeating-radial-gradient(ellipse at 50% 0,transparent 0 19px,rgba(235,209,255,.28) 21px 22px,transparent 24px 39px);transform:rotate(-13deg)}.poster-idol .poster-sub{color:#e9d3ff}.poster-idol .poster-serial{color:#eee1ff}
 @media(max-width:700px){.practice-coach{padding:16px;gap:12px}.practice-coach ol{display:block;margin-top:5px}.competition-bar{padding:15px;gap:10px}.competition-bar strong{font-size:16px}.competition-bar p{font-size:13px}.competition-count{min-width:75px}.competition-count b{font-size:28px}.guide-seat-state{flex-direction:column;padding:14px}.poster-idol .poster-title{font-size:44px}}
 @media(prefers-reduced-motion:reduce){.seat.is-just-sold{animation:none}.seat.is-taken{transition:none}}
+
+
+/* Keep practice status clear without overpowering the actual seat map. */
+.practice-coach { border-color: #d8e4ef; border-radius: 8px; background: #f5f9fd; padding: 18px 22px; }
+.practice-coach-index { width: 32px; height: 32px; flex-basis: 32px; font-size: 14px; background: #3c658b; }
+.practice-coach strong { font-size: 15px; }
+.practice-coach ol { font-size: 13px; color: #56708b; }
+.competition-bar { border-radius: 8px; background: #fff6f7; border-color: #f1dce1; padding: 16px 20px; }
+.competition-bar strong { font-size: 15px; color: #a6324b; }
+.competition-bar p { font-size: 13px; color: #906472; }
+.competition-count b { font-size: 29px; color: var(--red); letter-spacing: -.04em; }
+.competition-count span { font-size: 12px; }
+.guide-seat-state { border-radius: 8px; background: #f5f9fd; border-color: #dbe5ef; }
+.guide-seat-state strong { font-size: 15px; }
+.mode-card .choice-caption { font-size: 13px; }
+.mode-feature-list { font-size: 12px; }
+.event-card .poster-idol .poster-title { font-size: 40px; }
+@media(max-width:1000px) and (min-width:561px) { .event-card .poster-idol .poster-title { font-size: 46px; } }
+@media(max-width:700px) {
+ .practice-coach { padding: 16px; }
+ .practice-coach ol { font-size: 12px; }
+ .competition-bar { padding: 14px 16px; }
+ .competition-bar strong { font-size: 14px; }
+ .competition-bar p { font-size: 12px; }
+ .mode-card .choice-caption { font-size: 12px; }
+ .mode-feature-list { font-size: 11px; }
+}
+@media(max-width:560px) { .event-card .poster-idol .poster-title { font-size: 26px; } }
+@media(max-width:360px) { .event-card .poster-idol .poster-title { font-size: 23px; } }
+
+
+/* Practice instructions must be readable while watching changing seats. */
+.practice-coach ol, .practice-mode-note { font-size: 14px; }
+.competition-bar p { font-size: 14px; }
+.competition-count span, .competition-note { font-size: 12px!important; }
+.guide-seat-state { font-size: 14px; }
+.mode-card .choice-caption { font-size: 14px; }
+.mode-feature-list { font-size: 12px; }
+@media(max-width:700px) {
+ .practice-coach ol, .competition-bar p, .mode-card .choice-caption { font-size: 14px; }
+ .mode-feature-list { font-size: 12px; }
+ .competition-bar { align-items: flex-start; }
+}

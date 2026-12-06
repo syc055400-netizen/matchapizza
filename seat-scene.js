@@ -4,7 +4,7 @@
 const TAU=Math.PI*2;
   function make(venue, settings={}) {
     const shapes=[], labels=[];
-    const poly=(points,color,stroke)=>shapes.push({points,color,stroke});
+    const poly=(points,color,stroke)=>{const shape={points,color,stroke};shapes.push(shape);return shape;};
     const line=(points,color='#78858d',width=1)=>shapes.push({points,color,line:true,width});
     // Coplanar field graphics are a painted surface, not independently occluding
     // objects. Preserve their paint order before the stadium's depth-sorted mesh.
@@ -140,41 +140,40 @@ const TAU=Math.PI*2;
         box(x,1.9,-57.8,1.6,15.5,.35,'#f33153','#79162c','#ff6a84');
         for(let y=3;y<17;y+=1.5)line([[x+.12,y,-57.4],[x+1.48,y,-57.4]],'#ff9cae',.6);
       }
-      for(let band=0;band<8;band++){
-        const x=-22+band*5.5;
-        poly([[x,2,-58.5],[x+4.7,2,-58.5],[x+4.7,16.2,-58.5],[x,16.2,-58.5]],band%2?'#7161c8':'#353c87');
-        line([[x,2,-58.45],[x+4.7,16.2,-58.45]],'#b4aff4',1);
-      }
-      label('STELLAR SEVEN',[0,11.5,-58.35],22,'#fff2ff');
-      label('REHEARSAL LIVE',[0,7.9,-58.35],13,'#d2ccf9');
+      const screen=poly([[-23,1.9,-58.4],[23,1.9,-58.4],[23,16.8,-58.4],[-23,16.8,-58.4]],'#543e93');screen.texture='concert-led';
       if(layout==='thrust'){
         box(-3,0,-42,6,1.4,30,'#4f445f','#322d40','#77628d');
         box(-15,0,-16,30,1.4,8,'#54435e','#352c3c','#9770aa');
         line([[-15,1.45,-8],[15,1.45,-8]],'#e5b2f2',2);
       }
       for(const sign of [-1,1]){
-        box(sign<0?-39:29,2,-55,10,12,.45,'#404588','#333763','#7474b8');
+        box(sign<0?-39:29,2,-55,10,12,.45,'#242b48','#202338','#44445a');const sx=sign<0?-39:29;poly([[sx,2,-54.5],[sx+10,2,-54.5],[sx+10,14,-54.5],[sx,14,-54.5]],'#655897').texture='concert-led';
         for(let n=0;n<8;n++)box(sign<0?-28.8:26.6,9+n*.95,-47+(7-n)*(7-n)*.022,2.2,.82,1.5,'#181922','#282a37','#4b4e5e');
         line([[sign*27.7,17,-46.7],[sign*27.7,24,-46.7]],'#8c879c',1.2);
         line([[sign*29,19,-58],[sign*29,0,-58]],'#adb3cb',1.2);
         for(let n=0;n<5;n++){const z=-38+n*10;line([[sign*34,.08,z],[sign*34,.08,z+5]],'#a79cba',1);}
       }
-      line([[-29,19,-58],[29,19,-58]],'#9d9ab8',2);
+      line([[-29,19,-58],[29,19,-58]],'#69697d',1.4);line([[-29,20,-58],[29,20,-58]],'#69697d',1.4);for(let x=-29;x<29;x+=2)line([[x,19,-58],[x+1,20,-58],[x+2,19,-58]],'#626276',.65);
       for(let n=0;n<12;n++){
         const x=-25+n*4.5;box(x,17.8,-55,1,1,1,'#5b536e','#2d2939','#d3b5f4');
         poly([[x+.12,18,-53.98],[x+.88,18,-53.98],[x+.88,18.65,-53.98],[x+.12,18.65,-53.98]],'#ff49b5');
-        line([[x+.5,17.8,-54.5],[x*.4,1.9,-39]],n%2?'#c3b8e3':'#d9e5ff',.8);
-        if(n%2===0)poly([[x+.5,17.8,-54.5],[x*.4-2.2,1.92,-39],[x*.4+2.2,1.92,-39]],'rgba(210,206,255,.11)');
+
+        poly([[x+.5,17.8,-54.5],[x*.4-2.8+(n%2?8:-8),1.92,-39],[x*.4+2.8+(n%2?8:-8),1.92,-39]],n%2?'rgba(158,185,255,.06)':'rgba(241,169,235,.08)');
       }
       // Floor chairs form blocks with aisles; they never move with the camera.
       for(let row=0;row<25;row++)for(let col=0;col<36;col++){
         const x=-42+col*2.4,z=-34+row*2.9;
         if(layout==='thrust'&&((Math.abs(x)<5&&z<-7)||(Math.abs(x)<17&&z>-19&&z<-6)))continue;
         if(Math.abs(x)<2.6||Math.abs(Math.abs(x)-21)<1.7)continue;
-        const tint=(row+col)%3===0?'#70748d':'#555971';
-        poly([[x,.28,z],[x+1.15,.28,z],[x+1.15,.28,z+1.1],[x,.28,z+1.1]],'#696981');
-        poly([[x,.3,z+1.1],[x+1.15,.3,z+1.1],[x+1.15,1.05,z+1.1],[x,1.05,z+1.1]],tint);
+        const tint=(row+col)%3===0?'#3b4055':'#30384a',left=x+.16,right=x+.99,back=z+1.05;
+        // Moulded chair shells have rounded shoulders, edge highlights and legs.
+        poly([[left,.42,z+.32],[right,.42,z+.32],[right,.42,back],[left,.42,back]],'#34394c');
+        const shell=[[left,.45,back],[right,.45,back],[right,1.02,back+.06],[right-.06,1.12,back+.08],[right-.18,1.16,back+.08],[left+.18,1.16,back+.08],[left+.06,1.12,back+.08],[left,1.02,back+.06]];
+        const backShape=poly(shell,tint);backShape.material='chair';
+        line(shell.slice(2),'#62677e',.65);
+        for(const lx of [left+.06,right-.06]){line([[lx,.43,z+.4],[lx,.03,z+.3]],'#272b36',1.15);line([[lx,.43,back],[lx,.03,back+.13]],'#272b36',1.15);}
       }
+
       const occluders=[];
       if(showEquipment){
         for(const sign of [-1,1]){
@@ -221,7 +220,7 @@ const TAU=Math.PI*2;
         }
         members.push({position:[x,y+1.12,z+.2],head:[x,y+1.65,z+.2]});
       }
-      return {shapes,labels,target:[0,layout==='thrust'?2.6:3,-(layout==='thrust'?12:44)],overview:[145,122,150],background:['#101423','#38334d'],members,occluders,layout,memberCount};
+      return {shapes,labels,target:[0,layout==='thrust'?2.6:3,-(layout==='thrust'?12:44)],overview:[145,122,150],background:['#090b13','#252334'],members,occluders,layout,memberCount};
     }
     // Baseball field: home plate faces the outfield at negative Z.
     poly([[-103,-.1,-120],[103,-.1,-120],[103,-.1,82],[-103,-.1,82]],'#c6d0cf');

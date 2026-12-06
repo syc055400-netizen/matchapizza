@@ -193,7 +193,7 @@
   function cleanup(){
     if(!active)return;
     const state=active;active=null;
-    cancelAnimationFrame(state.frame);clearTimeout(state.vrTimer);state.panoramaView?.destroy();state.observer?.disconnect();
+    cancelAnimationFrame(state.frame);clearTimeout(state.vrTimer);state.panoramaView?.destroy();state.concertRenderer?.dispose();state.observer?.disconnect();
     state.dialog.remove();document.body.style.overflow=state.bodyOverflow;
     if(state.previous?.isConnected)state.previous.focus({preventScroll:true});
   }
@@ -242,6 +242,7 @@
     const initialMode=concert?'seat':['seat','overview','photo','vr','panorama'].includes(options.mode)?options.mode:photos.length?'photo':'seat';
     const effectiveMode=initialMode==='panorama'&&!panorama?(photos.length?'photo':'seat'):initialMode==='vr'&&!vr?(photos.length?'photo':'seat'):initialMode==='photo'&&!photos.length?'seat':initialMode;
     const state=active={dialog,canvas,ctx,scene,venue,details,selection,settings,mode:effectiveMode,panoramaView:null,panoramaFailed:false,panoramaZoom:1,vr,vrIndex:-1,vrURL:'',vrTimer:0,yaw:0,pitch:0,fov:concert?50:60,frame:0,pointers:new Map(),previous,bodyOverflow,width:0,height:0,photos,photoIndex:clamp(Number.isInteger(options.photoIndex)?options.photoIndex:venue==='yes24'&&photos.length>1?1:0,0,Math.max(0,photos.length-1)),photoFailed:false,photoScale:1,photoX:0,photoY:0};
+    state.concertRenderer=concert?window.MatchaConcertRenderer?.create(dialog.querySelector('.sv-stage')):null;
     const current=()=>active===state;
     const schedule=()=>{if(current()&&!state.frame)state.frame=requestAnimationFrame(()=>{if(current()){state.frame=0;if(state.mode==='seat'||state.mode==='overview')draw();}});};
     const rowName=()=>state.details.row<=2?'앞쪽':state.details.row<=5?'중간':'뒤쪽';
@@ -307,7 +308,7 @@
     const update=()=>{
       if(!current())return;
       updateConcert();
-      const photoMode=state.mode==='photo',vrMode=state.mode==='vr',panoramaMode=state.mode==='panorama';canvas.hidden=photoMode||vrMode||panoramaMode;photoSurface.hidden=!photoMode;dialog.querySelector('.sv-empty-state').hidden=!(photoMode&&state.photoFailed);
+      const photoMode=state.mode==='photo',vrMode=state.mode==='vr',panoramaMode=state.mode==='panorama';state.concertRenderer?.setVisible(!photoMode&&!vrMode&&!panoramaMode);canvas.hidden=photoMode||vrMode||panoramaMode;photoSurface.hidden=!photoMode;dialog.querySelector('.sv-empty-state').hidden=!(photoMode&&state.photoFailed);
       dialog.classList.toggle('sv-photo-mode',photoMode);dialog.classList.toggle('sv-vr-mode',vrMode);dialog.classList.toggle('sv-panorama-mode',panoramaMode);updateVR();updatePanorama();dialog.querySelector('.sv-photo-caption').hidden=!photoMode;dialog.querySelector('.sv-photo-gallery').hidden=!photoMode;
       dialog.querySelectorAll('.sv-view-tabs button').forEach(button=>{const selected=button.dataset.sv===state.mode;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));});
       dialog.querySelector('.sv-stage-top').hidden=vrMode;dialog.querySelector('.sv-stage-bottom').hidden=vrMode;
@@ -371,8 +372,30 @@
     (state.mode==='panorama'?dialog.querySelector('[data-sv="panorama"]'):state.mode==='vr'?dialog.querySelector('[data-sv="vr"]'):state.mode==='photo'?photoSurface:canvas).focus({preventScroll:true});
   }
 
+
+  let concertTexture=null;
+  function paintConcertTexture(ctx,points){
+    if(!concertTexture){
+      const c=document.createElement('canvas');c.width=1536;c.height=640;const g=c.getContext('2d'),w=c.width,h=c.height;
+      const base=g.createLinearGradient(0,h,w,0);base.addColorStop(0,'#13284f');base.addColorStop(.32,'#463a81');base.addColorStop(.67,'#92599b');base.addColorStop(1,'#142452');g.fillStyle=base;g.fillRect(0,0,w,h);
+      let seed=43;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+      for(let i=0;i<60;i++){const x=rand()*w,y=rand()*h,r=80+rand()*190,v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,i%2?'rgba(155,181,255,.18)':'rgba(231,139,226,.18)');v.addColorStop(1,'rgba(25,22,60,0)');g.fillStyle=v;g.fillRect(x-r,y-r,r*2,r*2);}
+      for(let i=0;i<800;i++){g.fillStyle=`rgba(234,228,255,${rand()*.7})`;const r=.5+rand()*1.2;g.beginPath();g.arc(rand()*w,rand()*h,r,0,TAU);g.fill();}
+      g.textAlign='center';g.fillStyle='#fff2ff';g.font='500 94px Arial,sans-serif';g.fillText('STELLAR SEVEN',w/2,h*.5);g.font='26px Arial,sans-serif';g.fillStyle='#d6d1ed';g.fillText('D O M E   L I V E',w/2,h*.63);
+      g.fillStyle='rgba(6,6,20,.17)';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);concertTexture=c;
+    }
+    const image=concertTexture,w=image.width,h=image.height,uv=[[0,h],[w,h],[w,0],[0,0]];
+    for(const ids of [[0,1,2],[0,2,3]]){
+      const p=ids.map(i=>points[i]),q=ids.map(i=>uv[i]);
+      const [u0,v0]=q[0],[u1,v1]=q[1],[u2,v2]=q[2],den=u0*(v1-v2)+u1*(v2-v0)+u2*(v0-v1);
+      const solve=axis=>{const z=p.map(v=>v[axis]);return [(z[0]*(v1-v2)+z[1]*(v2-v0)+z[2]*(v0-v1))/den,(z[0]*(u2-u1)+z[1]*(u0-u2)+z[2]*(u1-u0))/den,(z[0]*(u1*v2-u2*v1)+z[1]*(u2*v0-u0*v2)+z[2]*(u0*v1-u1*v0))/den];};
+      const x=solve(0),y=solve(1);ctx.save();ctx.beginPath();ctx.moveTo(...p[0]);ctx.lineTo(...p[1]);ctx.lineTo(...p[2]);ctx.closePath();ctx.clip();ctx.transform(x[0],y[0],x[1],y[1],x[2],y[2]);ctx.drawImage(image,0,0);ctx.restore();
+    }
+  }
+
   function draw(){
     const a=active;if(!a?.ctx)return;
+    if(a.concertRenderer){try{if(a.concertRenderer.render(a))return;}catch(error){console.warn("Concert renderer fallback:",error);a.concertRenderer.dispose();a.concertRenderer=null;}}
     const {ctx,scene,width,height}=a;if(!width||!height)return;
     const camera=a.mode==='seat'?a.details.position:scene.overview;
     const target=a.mode==='seat'?scene.target:a.venue==='yes24'?[0,2,0]:[0,0,0];
@@ -402,7 +425,7 @@
         }
       }else{
         const points=clip(transformed);if(points.length<3)continue;
-        rendered.push({points:points.map(project),depth:points.reduce((sum,p)=>sum+p[2],0)/points.length,color:shape.color,stroke:shape.stroke,fieldOrder:shape.fieldOrder});
+        rendered.push({points:points.map(project),depth:points.reduce((sum,p)=>sum+p[2],0)/points.length,color:shape.color,stroke:shape.stroke,fieldOrder:shape.fieldOrder,texture:shape.texture,material:shape.material});
       }
     }
     rendered.sort((p,q)=>{
@@ -411,7 +434,30 @@
       if(pField!==qField)return pField?-1:1;
       return q.depth-p.depth;
     });
-    for(const item of rendered){ctx.beginPath();item.points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));if(item.line){ctx.strokeStyle=item.color;ctx.lineWidth=item.width||1;ctx.stroke();}else{ctx.closePath();ctx.fillStyle=item.color;ctx.fill();if(item.stroke){ctx.strokeStyle=item.stroke;ctx.lineWidth=.7;ctx.stroke();}}}
+    const concert=a.venue==='gocheok-concert';
+    const tint=(hex,factor)=>{const n=parseInt(hex.slice(1),16);return `rgb(${Math.min(255,Math.round((n>>16)*factor))},${Math.min(255,Math.round((n>>8&255)*factor))},${Math.min(255,Math.round((n&255)*factor))})`;};
+    const path=points=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();};
+    for(const item of rendered){
+      ctx.beginPath();item.points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));
+      if(item.line){ctx.strokeStyle=item.color;ctx.lineWidth=item.width||1;ctx.stroke();continue;}
+      ctx.closePath();
+      if(concert&&/^#[a-f0-9]{6}$/i.test(item.color)){
+        const ys=item.points.map(p=>p[1]),minY=Math.min(...ys),maxY=Math.max(...ys);
+        const material=ctx.createLinearGradient(0,minY,0,Math.max(minY+.1,maxY));
+        material.addColorStop(0,tint(item.color,item.material==='chair'?1.4:1.12));material.addColorStop(.18,tint(item.color,1.02));material.addColorStop(1,tint(item.color,.66));ctx.fillStyle=material;
+      }else ctx.fillStyle=item.color;
+      ctx.fill();
+      if(item.texture&&item.points.length===4)paintConcertTexture(ctx,item.points);
+      if(item.stroke){path(item.points);ctx.strokeStyle=item.stroke;ctx.lineWidth=.7;ctx.stroke();}
+    }
+    if(concert&&a.mode==='seat'){
+      // Soft optical bloom is separate from geometry, and keeps the seating crisp.
+      const lights=Array.from({length:12},(_,i)=>[-24.5+i*4.5,18.3,-54]);
+      ctx.save();ctx.globalCompositeOperation='screen';
+      lights.forEach((light,i)=>{const p=toCamera(light);if(p[2]<near)return;const [x,y]=project(p),radius=Math.max(5,focal/p[2]*1.65);const g=ctx.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,'rgba(255,244,255,.9)');g.addColorStop(.08,'rgba(255,215,255,.5)');g.addColorStop(.26,i%2?'rgba(165,177,255,.16)':'rgba(246,142,225,.2)');g.addColorStop(1,'rgba(180,120,255,0)');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);});
+      ctx.restore();
+      const vignette=ctx.createRadialGradient(width*.5,height*.4,height*.2,width*.5,height*.45,Math.max(width,height)*.65);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(3,4,12,.52)');ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
+    }
     for(const label of scene.labels){const p=toCamera(label.position);if(p[2]<near)continue;const [x,y]=project(p);if(x<0||x>width||y<0||y>height)continue;const size=clamp(label.size*focal/p[2],10,label.size*1.5);ctx.font=`700 ${size}px system-ui, sans-serif`;ctx.fillStyle=label.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label.text,x,y);}
     if(a.mode==='overview'){
       const p=toCamera(a.details.position);if(p[2]>near){const [x,y]=project(p);ctx.beginPath();ctx.arc(x,y,9,0,TAU);ctx.fillStyle='#fa2828';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.font='700 12px system-ui,sans-serif';ctx.fillStyle='#b71c25';ctx.textAlign='center';ctx.fillText('선택 좌석',x,y-20);}

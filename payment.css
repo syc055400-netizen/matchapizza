@@ -45,3 +45,92 @@
 @media(prefers-reduced-motion:reduce){.mp-auth-spinner{animation:none;border-right-color:#4c647e;}}
 @media(max-width:600px){.mp-pay-intro{padding:21px 18px;}.mp-pay-intro h2{font-size:19px;}.mp-pay-intro p{font-size:11px;}.mp-pay-section{padding:22px 18px;}.mp-pay-section h3{font-size:14px;}.mp-pay-method{padding:15px 25px 15px 12px;gap:8px;}.mp-pay-method strong{font-size:11px;}.mp-pay-method small{font-size:9px;}.mp-pay-method-icon{width:22px;height:22px;}.mp-pay-icon-p{font-size:14px;}.mp-pay-method i{right:9px;top:20px;width:12px;height:12px;}.mp-pay-method.selected i{border-width:3px;}.mp-pay-installment{grid-template-columns:60px 1fr;}.mp-pay-installment small{font-size:9px;}.mp-pay-provider-grid-easy{gap:5px;}.mp-pay-provider-grid-easy>button{flex-direction:column;gap:5px;font-size:10px;}.mp-pay-consents label{font-size:11px;}.mp-pay-consents .mp-pay-all{font-size:11px;}.mp-pay-practice{padding:16px 18px;}.mp-pay-submit{padding:18px;}.mp-pay-submit .btn{font-size:14px;}.mp-pay-cost-total dd{font-size:23px;}.mp-auth-dialog{max-width:calc(100% - 20px);max-height:calc(100dvh - 20px);border-radius:10px;}.mp-auth-header{padding:14px 18px;}.mp-auth-header strong{font-size:17px;}.mp-auth-meta{padding:8px 18px;}.mp-auth-steps{padding:17px 18px 0;gap:8px;}.mp-auth-steps li{font-size:10px;}.mp-auth-steps b{width:18px;height:18px;font-size:9px;}.mp-auth-body{padding:21px 18px;}.mp-auth-body h2{font-size:18px;}.mp-auth-lead{font-size:11px;}.mp-auth-order{padding:14px;margin:17px 0;}.mp-auth-order-total strong{font-size:23px;}.mp-auth-channels{gap:7px;}.mp-auth-channels>button{padding:14px 24px 13px 11px;}.mp-auth-channels strong{font-size:11px;}.mp-auth-channels small{font-size:9px;}.mp-auth-channels i{right:8px;}.mp-auth-sample-card{max-width:270px;padding:18px 20px;margin-top:20px;}.mp-auth-sample-card>i{margin-top:19px;}.mp-auth-sample-card>strong{font-size:16px;}.mp-auth-keypad button{min-height:47px;}.mp-auth-pin{margin-top:22px;}.mp-auth-wide{min-height:49px;}.mp-auth-note{font-size:9px;}.mp-pay-receipt{padding:18px;}.mp-pay-receipt dl>div{font-size:10px;}}
 .hold-banner {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border:1px solid #f3dcd3;background:#fff8f4;margin-bottom:16px;}.hold-banner > div {display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;}.hold-banner strong {font-size:12px;color:#8e5c37;}.hold-banner span {font-size:11px;color:#aa8970;}.hold-banner time {font-size:24px;font-weight:800;color:#c26c3b;font-variant-numeric:tabular-nums;letter-spacing:.025em;flex-shrink:0;}.hold-banner.is-urgent {background:#fff2f1;border-color:#ffb9b0;}.hold-banner.is-urgent time {color:var(--red);}.hold-banner.is-urgent strong {color:var(--red-dark);}@media(max-width:600px){.hold-banner{padding:13px 16px;}.hold-banner>div{display:block;}.hold-banner span{display:block;font-size:10px;margin-top:3px;}.hold-banner time{font-size:23px;}}
+
+
+/* Payment provider rhythm: consistent field groups, totals and review states. */
+.mp-pay { border-radius: 9px; overflow: hidden; }
+.mp-pay-intro { background: #fbfcfd; }
+.mp-pay-method, .mp-pay-provider-grid > button { border-radius: 6px; }
+.mp-pay-method { min-height: 78px; }
+.mp-pay-method strong { font-size: 14px; }
+.mp-pay-method small { font-size: 11px; color: #77818f; }
+.mp-pay-method.selected { background: #fff6f8; }
+.mp-pay-provider-grid > button { min-height: 44px; font-size: 13px; }
+.mp-pay-installment { font-size: 13px; }
+.mp-pay-installment select { min-height: 46px; border-radius: 6px; }
+.mp-pay-installment small, .mp-pay-route { font-size: 11px; }
+.mp-pay-route { border-radius: 6px; }
+.mp-pay-consents { line-height: 1.7; }
+.mp-pay-badge { border-radius: 4px; font-size: 11px; }
+.mp-auth-dialog { border: 1px solid #e3e6ec; border-radius: 13px; box-shadow: 0 26px 85px #0b192745; }
+.mp-auth-header { padding: 20px 25px; }
+.mp-auth-meta { padding: 10px 25px; background: #f6f8fa; border-top: 1px solid #edf0f3; border-bottom: 1px solid #edf0f3; }
+.mp-auth-body { padding: 25px; }
+.mp-auth-body h2 { font-size: 23px; letter-spacing: -.04em; }
+.mp-auth-lead { font-size: 13px; line-height: 1.7; color: #7c8797; }
+.mp-auth-order { border: 1px solid #e9edf2; border-radius: 7px; background: #f9fafc; }
+.mp-auth-order-total strong { letter-spacing: -.035em; }
+.mp-auth-channels > button { border-radius: 7px; }
+.mp-auth-channels strong { font-size: 13px; }
+.mp-auth-channels small { font-size: 11px; }
+.mp-auth-wide { min-height: 48px; border-radius: 6px; font-size: 14px; }
+.mp-auth-note { font-size: 11px; line-height: 1.7; }
+.mp-auth-code { border-radius: 7px; }
+.mp-auth-keypad { border-radius: 8px; }
+.mp-auth-keypad button { min-height: 54px; background: #fff; }
+.mp-auth-keypad button:hover { background: #f4f6f9; }
+.mp-auth-confirm-details > div { padding: 9px 0; font-size: 13px; }
+.mp-auth-sample-card { box-shadow: 0 7px 20px #203b531c; }
+.mp-pay-receipt { border-radius: 0 0 9px 9px; }
+.mp-pay-receipt dl > div { font-size: 12px; }
+.hold-banner { border-radius: 8px; }
+.hold-banner strong { font-size: 13px; }
+.hold-banner span { color: #9c785e; }
+@media(max-width:600px) {
+ .mp-pay-method { min-height: 74px; }
+ .mp-pay-method strong { font-size: 13px; }
+ .mp-pay-method small { font-size: 10px; }
+ .mp-pay-provider-grid > button { font-size: 12px; }
+ .mp-pay-provider-grid-easy > button { font-size: 11px; }
+ .mp-auth-dialog { border-radius: 11px; }
+ .mp-auth-header { padding: 17px 20px; }
+ .mp-auth-meta { padding: 9px 20px; }
+ .mp-auth-body { padding: 22px 20px; }
+ .mp-auth-body h2 { font-size: 20px; }
+ .mp-auth-lead { font-size: 12px; }
+ .mp-auth-note { font-size: 10px; }
+ .mp-auth-keypad button { min-height: 50px; }
+ .mp-auth-confirm-details > div { font-size: 12px; }
+ .mp-pay-receipt dl > div { font-size: 11px; }
+}
+
+
+/* Readable review information in the payment sheet and mock gateway. */
+.mp-pay-intro p, .mp-auth-lead { font-size: 16px; }
+.mp-pay-method strong, .mp-pay-provider-grid > button, .mp-pay-installment { font-size: 14px; }
+.mp-pay-method small, .mp-pay-installment small, .mp-pay-route, .mp-pay-badge { font-size: 12px; }
+.mp-pay-cost > div, .mp-pay-cost-total dt, .mp-pay-consents label, .mp-pay-consents .mp-pay-all { font-size: 14px; }
+.mp-pay-cost small, .mp-pay-practice, .mp-pay-practice summary > span, .mp-pay-practice small { font-size: 12px; }
+.mp-auth-meta, .mp-auth-steps li, .mp-auth-merchant { font-size: 12px; }
+.mp-auth-steps { flex-wrap: wrap; row-gap: 8px; }
+.mp-auth-event { font-size: 16px; }
+.mp-auth-order p, .mp-auth-order-total > span { font-size: 14px; }
+.mp-auth-channels strong, .mp-auth-confirm-details > div, .mp-auth-app-cost > div { font-size: 14px; }
+.mp-auth-channels small, .mp-auth-note, .mp-auth-back, .mp-auth-code > span, .mp-auth-code small { font-size: 12px; }
+.mp-auth-confirm-details small, .mp-auth-provider, .mp-auth-verified { font-size: 12px; }
+.mp-auth-process-list { font-size: 14px; }
+.mp-pay-receipt dl > div { font-size: 14px; }
+.mp-pay-receipt > p, .mp-pay-receipt header span, .mp-pay-receipt header b { font-size: 12px; }
+.hold-banner strong { font-size: 14px; }
+.hold-banner span { font-size: 12px; }
+@media(max-width:600px) {
+ .mp-pay-intro p, .mp-auth-lead { font-size: 16px; }
+ .mp-pay-method strong, .mp-pay-provider-grid > button, .mp-pay-provider-grid-easy > button { font-size: 14px; }
+ .mp-pay-method small, .mp-pay-installment small, .mp-auth-note { font-size: 12px; }
+ .mp-pay-consents label, .mp-pay-consents .mp-pay-all, .mp-auth-confirm-details > div { font-size: 14px; }
+ .mp-auth-order p, .mp-auth-channels strong { font-size: 14px; }
+ .mp-auth-channels small, .mp-auth-meta, .mp-auth-steps li { font-size: 12px; }
+ .mp-pay-receipt dl > div { font-size: 14px; }
+ .mp-pay-provider-grid-easy > button { gap: 6px; }
+ .hold-banner span { font-size: 12px; }
+}
